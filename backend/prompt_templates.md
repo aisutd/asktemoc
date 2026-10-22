@@ -140,4 +140,15 @@ best-cited answers for UTD catalog questions without wasting tokens.
 - [x] Read and understand `prompt_service.py` and `llm_service.py`.
 - [x] Create three prompt-template drafts (direct, few-shot, step-by-step).
 - [x] Save them somewhere the team can review (this file).
-- [ ] Be ready to explain how the prompts differ (see §3).
+- [x] Be ready to explain how the prompts differ (see §3).
+
+---
+
+## 6. Week 2 outcome
+
+The three drafts were run against a hand-mocked retrieval output at
+`temperature=0` (3 repeats each) on `llama3.1:8b`. All produced correct,
+fully-cited answers. **Few-shot** and **direct** were carried forward;
+**step-by-step reasoning** was dropped for now (≈3× latency, no accuracy gain,
+and the reasoning leaks into the response). Details and scores:
+`prompt_ablation_report.md`; raw runs: `prompt_ablation_results.md`.
