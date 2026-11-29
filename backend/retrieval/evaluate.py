@@ -5,6 +5,7 @@ No I/O here; scripts/eval_retrieval.py wires it to Neon and writes reports.
 """
 
 import hashlib
+import math
 import re
 from difflib import SequenceMatcher
 
@@ -71,6 +72,34 @@ def cap_per_doc(hits, cap):
         if n < cap:
             out.append(h)
             counts[h["doc_title"]] = n + 1
+    return out
+
+
+def ndcg(ranking, targets, classes, k):
+    """
+    nDCG@k with binary relevance over a document ranking (titles): each target
+    found in the top k earns 1 / log2(rank + 1), credited to the first document
+    in its class (as recall does), divided by the best possible score.
+    """
+    credited = score(ranking, targets, classes, k)["credited"]
+    dcg = sum(1 / math.log2(c["rank"] + 1) for c in credited.values())
+    ideal = sum(1 / math.log2(i + 1) for i in range(1, min(len(targets), k) + 1))
+    return dcg / ideal
+
+
+def take_tokens(hits, budget):
+    """
+    Chunks in rank order until the next one would exceed `budget` tokens (at
+    least one chunk). Each hit needs a "tokens" count. This is the context
+    generation would receive under a token budget, so configs with different
+    chunk sizes are compared on equal footing.
+    """
+    out, used = [], 0
+    for h in hits:
+        if out and used + h["tokens"] > budget:
+            break
+        out.append(h)
+        used += h["tokens"]
     return out
 
 

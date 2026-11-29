@@ -1,9 +1,11 @@
 """Unit tests for backend/retrieval/evaluate.py (pure functions, no I/O)."""
 
+import math
+
 import pytest
 
 from retrieval.evaluate import (
-    cap_per_doc, doc_ranking, duplicate_classes, parse_questions, repeat_stats, score, similarity,
+    cap_per_doc, doc_ranking, ndcg, take_tokens, duplicate_classes, parse_questions, repeat_stats, score, similarity,
     strict_classes,
 )
 
@@ -126,3 +128,24 @@ def test_score_precision_on_chunks_is_context_precision():
     s = score(chunks, ["t"], strict_classes(["t"]), 5)
     assert s["precision"] == pytest.approx(0.4)
     assert s["recall"] == 1.0
+
+
+def test_ndcg_single_target_by_rank():
+    c = strict_classes(["t"])
+    assert ndcg(["t", "x"], ["t"], c, 10) == pytest.approx(1.0)
+    assert ndcg(["x", "t"], ["t"], c, 10) == pytest.approx(0.6309, abs=1e-4)
+    assert ndcg(["x", "y"], ["t"], c, 10) == 0.0
+    assert ndcg(["x", "t"], ["t"], c, 1) == 0.0
+
+
+def test_ndcg_two_targets_ideal_and_partial():
+    c = strict_classes(["a", "b"])
+    assert ndcg(["a", "b", "x"], ["a", "b"], c, 10) == pytest.approx(1.0)
+    assert ndcg(["a", "x", "x2"], ["a", "b"], c, 10) == pytest.approx(1 / (1 + 1 / math.log2(3)))
+
+
+def test_take_tokens_stops_before_budget_and_keeps_at_least_one():
+    hits = [{"tokens": t} for t in (400, 400, 400, 400)]
+    assert len(take_tokens(hits, 1000)) == 2
+    assert len(take_tokens(hits, 1200)) == 3
+    assert len(take_tokens([{"tokens": 3000}], 1500)) == 1
