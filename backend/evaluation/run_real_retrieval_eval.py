@@ -361,7 +361,9 @@ def run_real(args: argparse.Namespace) -> int:
 
         docs = [DocView(i, d.page_content, dict(d.metadata)) for i, d in enumerate(lc_docs, start=1)]
         context = format_numbered_context(lc_docs)
-        retrieval = score_retrieval(docs, q.get("expected_sources", []))
+        retrieval = score_retrieval(
+            docs, q.get("expected_sources", []), q.get("supporting_passage")
+        )
 
         results: dict[str, Any] = {}
         for name in SELECTED_PROMPTS:
@@ -527,6 +529,14 @@ def main() -> int:
     ap.add_argument("--out", default=str(RESULTS_DIR / "real_eval.json"))
     args = ap.parse_args()
     args.out = Path(args.out)
+
+    # The first 30-generation run is the immutable baseline evidence. A later
+    # comparison run must use a distinct --out path so it cannot be overwritten.
+    if args.mode == "real" and args.out.name in {"real_eval.json", "real_eval.md"}:
+        raise SystemExit(
+            f"refusing to write {args.out.name}: that is the protected baseline. "
+            "Use --out evaluation/results/real_eval_v2.json for a new run."
+        )
 
     if args.mode == "unit":
         return run_unit()

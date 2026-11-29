@@ -1,0 +1,2496 @@
+{
+  "meta": {
+    "created": "2026-11-19T01:29:55.876116+00:00",
+    "mode": "real",
+    "dataset_version": "provisional-role-c-v2",
+    "dataset_label": "provisional_role_c_evaluation",
+    "model": {
+      "registered_name": "qwen3.5:4b",
+      "endpoint": "http://localhost:11434",
+      "advertised_models": [
+        "qwen3.5:4b",
+        "nomic-embed-text"
+      ],
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 512
+    },
+    "prompts": {
+      "few_shot": {
+        "source": "app.services.prompt_drafts",
+        "template_sha256_12": "4e802177a89c"
+      },
+      "direct": {
+        "source": "app.services.prompt_drafts",
+        "template_sha256_12": "bb7fefaee1d8"
+      }
+    },
+    "retrieval": {
+      "collection": "asktemoc_collection",
+      "embedding": {
+        "embedding_provider": "ollama",
+        "embedding_model": "nomic-embed-text"
+      },
+      "k": 4,
+      "persist_directory": "/run/media/quote/b85daed1-c46f-4343-873f-60153f875876/home/quote/Develop/Projects/school/AskTemoc/asktemoc/backend/app/chroma_db"
+    }
+  },
+  "runs": [
+    {
+      "id": "RC-01",
+      "category": "program_information",
+      "question": "How many semester credit hours are required for the BS in Computer Science?",
+      "expected_answer": "124 semester credit hours.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "Degree Requirements (124 semester credit hours)",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 6,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Bachelor of Science in Computer Science Degree Requirements (124 semester credit hours) View an Example of Degree Requirements by Semester Faculty Professors: Farokh B. Bastani, Sergey Bereg, Ovidiu D"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 7,
+            "title": "Bachelor of Science in Computer Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_engineering/requirements.txt",
+            "body_preview": "Bachelor of Science in Computer Engineering Degree Requirements (126 semester credit hours) View an Example of Degree Requirements by Semester Affiliated Faculty Professors: Naofal Al-Dhahir, Poras T."
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 19,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Minor in Computer Science 21 semester credit hours Students majoring in Computer Engineering, Computer Science or Software Engineering cannot add a minor in Computer Science. A minor in Computer Scien"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "Select any 6 semester credit hours from Government/Political Science Core courses (see advisor) Social and Behavioral Sciences: 3 semester credit hours Select any 3 semester credit hours from Social a"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [
+          1,
+          3
+        ],
+        "irrelevant_indices": [
+          2,
+          4
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The Bachelor of Science in Computer Science at The University of Texas at Dallas requires 124 semester credit hours [1, \"Degree Requirements (124 semester credit hours)\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "124",
+            "expected_number_present": true,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Degree Requirements (124 semester credit hours)",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 19931,
+          "eval_count": 38
+        },
+        "direct": {
+          "answer": "The Bachelor of Science in Computer Science at The University of Texas at Dallas requires a total of 124 semester credit hours. [1, \"Degree Requirements (124 semester credit hours)\"]",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "124",
+            "expected_number_present": true,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Degree Requirements (124 semester credit hours)",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 17754,
+          "eval_count": 42
+        }
+      }
+    },
+    {
+      "id": "RC-02",
+      "category": "program_information",
+      "question": "How many semester credit hours are required for the BS in Data Science?",
+      "expected_answer": "120 semester credit hours.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_data_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+          "title": "Bachelor of Science in Data Science"
+        }
+      ],
+      "supporting_passage": "Degree Requirements (120 semester credit hours)",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_data_science/requirements.txt",
+            "body_preview": "Bachelor of Science in Data Science Degree Requirements (120 semester credit hours) View an Example of Degree Requirements by Semester NSM Faculty Professors: Swati Biswas, Min Chen, Pankaj Choudhary,"
+          },
+          {
+            "index": 2,
+            "program": "certificate_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Certificate in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_data_science/requirements.txt",
+            "body_preview": "Bachelor of Science in Data Science Degree Requirements (120 semester credit hours) View an Example of Degree Requirements by Semester NSM Faculty Professors: Swati Biswas, Min Chen, Pankaj Choudhary,"
+          },
+          {
+            "index": 3,
+            "program": "1",
+            "doc_type": "requirements",
+            "chunk_index": 15,
+            "title": "1",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs",
+            "corpus": "catalog",
+            "file_path": "data/catalog/1/requirements.txt",
+            "body_preview": "Bachelor of Science in Data Science (120 semester credit hours)3 Bachelor of Science in Geosciences (120 semester credit hours)1 Bachelor of Science in Mathematics (120 semester credit hours)1 Bachelo"
+          },
+          {
+            "index": 4,
+            "program": "2",
+            "doc_type": "requirements",
+            "chunk_index": 15,
+            "title": "2",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs",
+            "corpus": "catalog",
+            "file_path": "data/catalog/2/requirements.txt",
+            "body_preview": "Bachelor of Science in Data Science (120 semester credit hours)3 Bachelor of Science in Geosciences (120 semester credit hours)1 Bachelor of Science in Mathematics (120 semester credit hours)1 Bachelo"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_data_science"
+        ],
+        "relevant_indices": [
+          1
+        ],
+        "irrelevant_indices": [
+          2,
+          3,
+          4
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The Bachelor of Science in Data Science requires 120 semester credit hours [3, \"Bachelor of Science in Data Science (120 semester credit hours)\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "120",
+            "expected_number_present": true,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 1,
+            "valid_source": 0,
+            "checks": [
+              {
+                "index": 3,
+                "quote": "Bachelor of Science in Data Science (120 semester credit hours)",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": false,
+                "cited_program": "1",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "citation_invalid"
+          ],
+          "latency_ms": 18424,
+          "eval_count": 35
+        },
+        "direct": {
+          "answer": "The Bachelor of Science in Data Science requires 120 semester credit hours [1, \"Degree Requirements (120 semester credit hours)\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "120",
+            "expected_number_present": true,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Degree Requirements (120 semester credit hours)",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_data_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 15961,
+          "eval_count": 31
+        }
+      }
+    },
+    {
+      "id": "RC-03",
+      "category": "program_information",
+      "question": "Which school and department offer the BS in Computer Science?",
+      "expected_answer": "Erik Jonsson School of Engineering and Computer Science; Department of Computer Science.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "Erik Jonsson School of Engineering and Computer Science\nDepartment of Computer Science",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, linear alge"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, and discret"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 3,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The school offers a \"fast track\" BS/MS option; see Fast Track Baccalaureate/Master's Degree Program. The Computer Science Department and the Department of Mathematical Sciences in the School of Natura"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 5,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Program Educational Objectives for Computer Science Within a few years after graduation, graduates of the Computer Science program should: Pursue lasting and successful careers in computer science or "
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [
+          2,
+          3,
+          4
+        ],
+        "irrelevant_indices": [
+          1
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The BS in Computer Science is offered by the Computer Science Department within the School of Natural Sciences and Mathematics. The sources state that the Computer Science Department offers the BS degree in Computer Science [2, \"The Computer Science Department offers the BS degree in Computer Science\"]. Additionally, the School of Natural Sciences and Mathematics is identified as the parent school in the context of the Department of Mathematical Sciences offering a BS in Data Science, which falls under the same school structure [3, \"The Computer Science Department and the Department of Mathematical Sciences in the School of Natural Sciences and Mathematics jointly offer a BS degree in Data Science\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "4/7",
+            "terms_missing": [
+              "engineering",
+              "erik",
+              "jonsson"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 2,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 2,
+                "quote": "The Computer Science Department offers the BS degree in Computer Science",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              },
+              {
+                "index": 3,
+                "quote": "The Computer Science Department and the Department of Mathematical Sciences in the School of Natural Sciences and Mathematics jointly offer a BS degree in Data Science",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 37194,
+          "eval_count": 122
+        },
+        "direct": {
+          "answer": "The Bachelor of Science in Computer Science is offered by the Computer Science Department within the School of Natural Sciences and Mathematics. The sources indicate that this program is part of the broader offerings of the Computer Science Department in the School of Natural Sciences and Mathematics, which also hosts the Department of Computer Science and the Department of Mathematical Sciences. Specifically, the Department of Computer Science aims to \"prepare undergraduate and graduate students for productive careers in industry, academia, and government by providing an outstanding environment for teaching, learning, and research in the theory and applications of computing.\" The Computer Science Department offers the BS degree in Computer Science alongside the BS degree in Software Engineering.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "5/7",
+            "terms_missing": [
+              "erik",
+              "jonsson"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "ungrounded"
+          ],
+          "latency_ms": 26793,
+          "eval_count": 129
+        }
+      }
+    },
+    {
+      "id": "RC-04",
+      "category": "program_information",
+      "question": "Is the BS program in Computer Science accredited, and by whom?",
+      "expected_answer": "Yes — accredited by the Computing Accreditation Commission of ABET.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "The BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET, www.abet.org.",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 5,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Program Educational Objectives for Computer Science Within a few years after graduation, graduates of the Computer Science program should: Pursue lasting and successful careers in computer science or "
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 6,
+            "title": "Bachelor of Science in Computer Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_engineering/requirements.txt",
+            "body_preview": "ABET Accreditation The BS program in Computer Engineering is accredited by the Engineering Accreditation Commission of ABET, www.abet.org. Academic Progress in Computer Engineering In order to make sa"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, linear alge"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, and discret"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [
+          1,
+          4
+        ],
+        "irrelevant_indices": [
+          2,
+          3
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "Yes, the BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET. The program is accredited by the Computing Accreditation Commission of ABET, www.abet.org [1, \"The BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET, www.abet.org.\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "5/5",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "The BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET, www.abet.org.",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 20732,
+          "eval_count": 67
+        },
+        "direct": {
+          "answer": "Yes, the BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET [1, \"The BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "5/5",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "The BS program in Computer Science is accredited by the Computing Accreditation Commission of ABET",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 14740,
+          "eval_count": 42
+        }
+      }
+    },
+    {
+      "id": "RC-05",
+      "category": "admissions_and_eligibility",
+      "question": "What calculus preparation is required for admission to the Certificate in Data Science?",
+      "expected_answer": "Two semesters of Calculus.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "certificate_in_data_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+          "title": "Certificate in Data Science"
+        },
+        {
+          "program": "bachelor_of_science_in_data_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+          "title": "Bachelor of Science in Data Science"
+        }
+      ],
+      "supporting_passage": "Admission Requirements\n\nTwo semesters of Calculus.",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "certificate_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 11,
+            "title": "Certificate in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_data_science/requirements.txt",
+            "body_preview": "The focus of the Certificate in Data Science is to provide training in core data analytics skills, including programming and statistical and machine learning methods. Admission Requirements Two semest"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 11,
+            "title": "Bachelor of Science in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_data_science/requirements.txt",
+            "body_preview": "The focus of the Certificate in Data Science is to provide training in core data analytics skills, including programming and statistical and machine learning methods. Admission Requirements Two semest"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_data_science/requirements.txt",
+            "body_preview": "MS in Mathematics (Data Science specialization and possibly other specializations10): Students must have a cumulative GPA of at least 3.20 in all mathematics and statistics courses. MS in Statistics: "
+          },
+          {
+            "index": 4,
+            "program": "certificate_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Certificate in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_data_science/requirements.txt",
+            "body_preview": "MS in Mathematics (Data Science specialization and possibly other specializations10): Students must have a cumulative GPA of at least 3.20 in all mathematics and statistics courses. MS in Statistics: "
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_data_science",
+          "certificate_in_data_science"
+        ],
+        "relevant_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "irrelevant_indices": [],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "Admission to the Certificate in Data Science requires two semesters of Calculus. [3, \"Two semesters of Calculus.\"]",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "2/2",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 3,
+                "quote": "Two semesters of Calculus.",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_data_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "citation_invalid"
+          ],
+          "latency_ms": 15363,
+          "eval_count": 28
+        },
+        "direct": {
+          "answer": "Admission to the Certificate in Data Science requires two semesters of Calculus. [1, \"Two semesters of Calculus.\"]",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "2/2",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Two semesters of Calculus.",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "certificate_in_data_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 12757,
+          "eval_count": 28
+        }
+      }
+    },
+    {
+      "id": "RC-06",
+      "category": "admissions_and_eligibility",
+      "question": "Does the Computer Science department offer a fast track BS/MS option?",
+      "expected_answer": "Yes — the school offers a \"fast track\" BS/MS option.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "The school offers a \"fast track\" BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 3,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The school offers a \"fast track\" BS/MS option; see Fast Track Baccalaureate/Master's Degree Program. The Computer Science Department and the Department of Mathematical Sciences in the School of Natura"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 16,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "5. BS in Data Science students can substitute MATH 3315 for CS 2305. 6. BS in Data Science students can substitute STAT 3355 for CS 3341. Fast Track Baccalaureate/Master's Degrees In response to the n"
+          },
+          {
+            "index": 3,
+            "program": "certificate_in_quantum_information",
+            "doc_type": "requirements",
+            "chunk_index": 19,
+            "title": "Certificate in Quantum Information",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/physics#certificate-in-quantum-information",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_quantum_information/requirements.txt",
+            "body_preview": "Fast Track Baccalaureate/Master's Degrees For students with strong academic record who intend to pursue master's studies at UT Dallas, accelerated BA/MS or BS/MS Fast Tracks are available. After Fast "
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_arts_in_biology",
+            "doc_type": "requirements",
+            "chunk_index": 18,
+            "title": "Bachelor of Arts in Biology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/biology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_biology/requirements.txt",
+            "body_preview": "Fast Track Baccalaureate/Master's Degrees For students with strong academic record who intend to pursue master's studies at UT Dallas, accelerated BS/MS Fast Tracks are available. After Fast Track adm"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [
+          1,
+          2
+        ],
+        "irrelevant_indices": [
+          3,
+          4
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "Yes, the Computer Science department offers a \"fast track\" BS/MS option [1, \"The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.\"]. Qualified senior students may take up to 15 graduate semester credit hours to help complete both the baccalaureate degree and the master's degree [2, \"Qualified seniors may take up to 15 graduate semester credit hours that may be used to complete the baccalaureate degree and also to satisfy requirements for the master's degree.\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "6/6",
+            "terms_missing": [],
+            "competing_hours_used": [
+              "15"
+            ]
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 1,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": false
+              },
+              {
+                "index": 2,
+                "quote": "Qualified seniors may take up to 15 graduate semester credit hours that may be used to complete the baccalaureate degree and also to satisfy requirements for the master's degree.",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "wrong_entity",
+            "citation_invalid"
+          ],
+          "latency_ms": 27633,
+          "eval_count": 121
+        },
+        "direct": {
+          "answer": "Yes, the Computer Science Department offers a \"fast track\" BS/MS option [1, \"The school offers a \"fast track\" BS/MS option\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "6/6",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 1,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "ungrounded",
+            "citation_format"
+          ],
+          "latency_ms": 12996,
+          "eval_count": 34
+        }
+      }
+    },
+    {
+      "id": "RC-07",
+      "category": "admissions_and_eligibility",
+      "question": "What minimum grade is required in ACCT 2301 for the BS in Accounting?",
+      "expected_answer": "A minimum grade of C or better.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_accounting",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+          "title": "Bachelor of Science in Accounting"
+        }
+      ],
+      "supporting_passage": "ACCT 2301 Introductory Financial Accounting1 (Minimum grade of C or better required)",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_accounting",
+            "doc_type": "requirements",
+            "chunk_index": 8,
+            "title": "Bachelor of Science in Accounting",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_accounting/requirements.txt",
+            "body_preview": "ACCT 4302 Accounting Research ACCT 4336 Financial Statement Analysis ACCT 4337 Business Valuation ACCT 4340 Survey of Accounting Software FIN 3390 Introduction to Financial Modeling Students in the Ji"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_accounting",
+            "doc_type": "example degree plan",
+            "chunk_index": 4,
+            "title": "Bachelor of Science in Accounting (example degree plan)",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_accounting/example.txt",
+            "body_preview": "3 A required Major course that also fulfills a Core Curriculum requirement. Semester credit hours are counted in Core Curriculum. 4 Students may fulfill the community engagement requirement with BA 40"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_business_administration",
+            "doc_type": "requirements",
+            "chunk_index": 8,
+            "title": "Bachelor of Science in Business Administration",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/business-administration",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_business_administration/requirements.txt",
+            "body_preview": "ACCT 2301 Introductory Financial Accounting1 ACCT 2302 Introductory Management Accounting1 BLAW 2301 Business and Public Law1 OPRE 3360 Managerial Methods in Decision Making Under Uncertainty or STAT "
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_accounting",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Accounting",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_accounting/requirements.txt",
+            "body_preview": "6. Students may use up to 6 semester credit hours of graduate-level accounting courses to satisfy undergraduate accounting electives if fast-track eligibility requirements are met. Students interested"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_accounting"
+        ],
+        "relevant_indices": [
+          1,
+          2,
+          4
+        ],
+        "irrelevant_indices": [
+          3
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The provided sources do not specify the minimum grade required in ACCT 2301 for the BS in Accounting.\n\nSource 3 lists ACCT 2301 as part of the introductory courses for the Bachelor of Science in Business Administration, while Source 1 and Source 2 list ACCT 4302, not ACCT 2301, as an accounting elective. None of the sources mention a specific grade requirement for this course.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "2/3",
+            "terms_missing": [
+              "better"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "ungrounded"
+          ],
+          "latency_ms": 26298,
+          "eval_count": 96
+        },
+        "direct": {
+          "answer": "The provided sources do not state the minimum grade required for ACCT 2301 for the BS in Accounting. While Source 3 lists \"ACCT 2301 Introductory Financial Accounting\" as a course for the Bachelor of Science in Business Administration, none of the numbered sources specify grade requirements for any course in the BS in Accounting program.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": "2/3",
+            "terms_missing": [
+              "better"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "ungrounded"
+          ],
+          "latency_ms": 20587,
+          "eval_count": 73
+        }
+      }
+    },
+    {
+      "id": "RC-08",
+      "category": "degree_requirements",
+      "question": "How many core curriculum semester credit hours does the BS in Psychology require?",
+      "expected_answer": "42 semester credit hours.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_psychology",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+          "title": "Bachelor of Science in Psychology"
+        }
+      ],
+      "supporting_passage": "I. Core Curriculum Requirements: 42 semester credit hours",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 3,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "The undergraduate degree awarded through the Psychology program is a Bachelor of science. Students can choose electives to obtain a broader grounding in psychology or a general education in the libera"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_cognitive_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Cognitive Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/cognitive-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_cognitive_science/requirements.txt",
+            "body_preview": "Select 6 semester credit hours from Government/Political Science Core courses Social and Behavioral Sciences: 3 semester credit hours PSY 2301 Introduction to Psychology1 Or select any 3 semester cred"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 7,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "CGS 2301 Cognitive Science Or select any 6 semester credit hours from Component Area Option Core courses (see advisor) II. Major Requirements: 37 upper-division semester credit hours Major Preparatory"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 14,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "Psychology Major Core courses: 9 semester credit hours: Choose three courses from the following: PSY 3392 Research Design and Analysis PSY 3393 Experimental Projects in Psychology PSY 3310 Child Devel"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_psychology"
+        ],
+        "relevant_indices": [
+          1,
+          3,
+          4
+        ],
+        "irrelevant_indices": [
+          2
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The BS in Psychology requires 78 semester credit hours to complete the Core Curriculum and major requirements. [1, \"Students can complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours\"]",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "42",
+            "expected_number_present": false,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Students can complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_psychology",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "ungrounded"
+          ],
+          "latency_ms": 20345,
+          "eval_count": 46
+        },
+        "direct": {
+          "answer": "The BS in Psychology requires a minimum of 78 semester credit hours to complete the Core Curriculum and major requirements [1, \"Students can complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours\"]. The remaining 42 semester credit hours are designated as electives [1, \"leaving 42 elective semester credit hours\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "42",
+            "expected_number_present": true,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 2,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "Students can complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_psychology",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+                "ok": true
+              },
+              {
+                "index": 1,
+                "quote": "leaving 42 elective semester credit hours",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_psychology",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 21780,
+          "eval_count": 75
+        }
+      }
+    },
+    {
+      "id": "RC-09",
+      "category": "degree_requirements",
+      "question": "How many upper-division major semester credit hours does the BS in Psychology require?",
+      "expected_answer": "37 upper-division semester credit hours.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_psychology",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+          "title": "Bachelor of Science in Psychology"
+        }
+      ],
+      "supporting_passage": "II. Major Requirements: 37 upper-division semester credit hours",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 3,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "The undergraduate degree awarded through the Psychology program is a Bachelor of science. Students can choose electives to obtain a broader grounding in psychology or a general education in the libera"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 13,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "Minor in Psychology 18 semester credit hours Students who are not majoring in Psychology may minor in Psychology by taking 18 semester credit hours of Psychology courses (i.e., those with a PSY prefix"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_psychology",
+            "doc_type": "requirements",
+            "chunk_index": 14,
+            "title": "Bachelor of Science in Psychology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_psychology/requirements.txt",
+            "body_preview": "Psychology Major Core courses: 9 semester credit hours: Choose three courses from the following: PSY 3392 Research Design and Analysis PSY 3393 Experimental Projects in Psychology PSY 3310 Child Devel"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_arts_in_sociology",
+            "doc_type": "requirements",
+            "chunk_index": 6,
+            "title": "Bachelor of Arts in Sociology",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/epps/sociology",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_sociology/requirements.txt",
+            "body_preview": "18 semester credit hours of upper-division Sociology courses 9 semester credit hours Major and Related electives3 III. Elective Requirements: 29 semester credit hours This requirement may be satisfied"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_psychology"
+        ],
+        "relevant_indices": [
+          1,
+          2,
+          3
+        ],
+        "irrelevant_indices": [
+          4
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The Bachelor of Science in Psychology requires a total of 120 semester credit hours. Of these, 42 are designated as elective semester credit hours, leaving 78 for the Core Curriculum and major requirements. The source states that students can \"complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours, leaving 42 elective semester credit hours.\" This 78-credit hour total is composed of the Upper-Division Courses (9 semester credit hours) plus the Major and Related electives (9 semester credit hours), which together constitute the upper-division major requirements alongside the 36 upper-division hours needed for the full degree structure implied by the 120-hour total and the specific breakdown provided. Specifically, the document lists \"Upper-Division Courses: 9 semester credit hours from one of the career tracks\" and \"Major and Related electives: 9 semester credit hours\" as components of the major structure within the 120-hour total. Therefore, the upper-division major semester credit hours specifically for the major (excluding the elective career track selection which is part of the upper division but not strictly a \"major requirement\" in the traditional sense of core courses) can be calculated from the explicit breakdown: The text explicitly states the degree requires 120 credit hours and the major requirements (Core + Major Electives) total 48 hours (36 Core + 9 Major Electives + 9 Career Track Upper-Division = 54? Wait, let's re-read carefully).\n\nCorrection based on strict text:\nThe text says: \"complete the Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours\".\nIt then lists:\n- \"Upper-Division Courses: 9 semester credit hours from one of the career tracks\"\n- \"Major and Related electives: 9 semester credit hours\"\n- \"Psychology Major Core courses: 9 semester credit hours\" (Wait, Source 3 lists 9 core courses but earlier in Source 1 it says \"Core Curriculum and Psychology major requirements in a minimum of 78...\". 120 total - 42 electives = 78. 78 total major. 9 career track + 9 major electives + ? Core.\nActually, Source 1 says: \"Core Curriculum and Psychology major requirements in a minimum of 78 semester credit hours\".\nSource 3 breaks down the",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "37",
+            "expected_number_present": false,
+            "expected_terms_present": "1/1",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "ungrounded",
+            "ungrounded"
+          ],
+          "latency_ms": 85811,
+          "eval_count": 512
+        },
+        "direct": {
+          "answer": "The Bachelor of Science in Psychology degree requires 9 semester credit hours of upper-division major courses. This total is composed of 9 semester credit hours of upper-division courses from one of the career tracks, which are selected from a list that includes Psychology Major Core courses and specific career track electives [3, \"Upper-Division Courses: 9 semester credit hours from one of the career tracks\"].\n\nNote: While the minor in Psychology also requires 9 semester credit hours of Psychology major core courses at the upper-division level [2, \"At least 12 semester credit hours must be upper-division courses, of which at least 9 semester credit hours must be Psychology major core courses taken at UT Dallas\"], the primary major requirement structure specifies the 9-hour upper-division block for the career tracks.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "37",
+            "expected_number_present": false,
+            "expected_terms_present": "1/1",
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 2,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 3,
+                "quote": "Upper-Division Courses: 9 semester credit hours from one of the career tracks",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_psychology",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+                "ok": true
+              },
+              {
+                "index": 2,
+                "quote": "At least 12 semester credit hours must be upper-division courses, of which at least 9 semester credit hours must be Psychology major core courses taken at UT Dallas",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_psychology",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/bbs/psychology",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "ungrounded"
+          ],
+          "latency_ms": 33940,
+          "eval_count": 167
+        }
+      }
+    },
+    {
+      "id": "RC-10",
+      "category": "degree_requirements",
+      "question": "How many semester credit hours are in the major requirements for the BS in Accounting?",
+      "expected_answer": "76 semester credit hours.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_accounting",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+          "title": "Bachelor of Science in Accounting"
+        }
+      ],
+      "supporting_passage": "II. Major Requirements: 76 semester credit hours",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_arts_in_economics",
+            "doc_type": "example degree plan",
+            "chunk_index": 4,
+            "title": "Bachelor of Arts in Economics (example degree plan)",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/epps/economics",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_economics/example.txt",
+            "body_preview": "5 Preferred course for Economics Majors. 6 Preferred course for School of Management majors. 7 Semester credit hours to be counted as part of major-related courses. 8 If students choose to select an o"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_accounting",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Accounting",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_accounting/requirements.txt",
+            "body_preview": "6. Students may use up to 6 semester credit hours of graduate-level accounting courses to satisfy undergraduate accounting electives if fast-track eligibility requirements are met. Students interested"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_arts_in_economics",
+            "doc_type": "requirements",
+            "chunk_index": 18,
+            "title": "Bachelor of Arts in Economics",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/epps/economics",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_economics/requirements.txt",
+            "body_preview": "4. Preferred course for Economics Majors. 5. Preferred course for School of Management majors. 6. Only one independent study is permitted to count towards the degree. 7. Semester credit hours to be co"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_accounting",
+            "doc_type": "example degree plan",
+            "chunk_index": 5,
+            "title": "Bachelor of Science in Accounting (example degree plan)",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_accounting/example.txt",
+            "body_preview": "8 Accounting Guided Electives: 12 semester credit hours from ACCT 3322, ACCT 3354, ACCT 4301, ACCT 4302, ACCT 4336, ACCT 4337, ACCT 4340, ACCT 4V80, FIN 3390. The courses listed above can satisfy guid"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_accounting"
+        ],
+        "relevant_indices": [
+          2,
+          4
+        ],
+        "irrelevant_indices": [
+          1,
+          3
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "I don't know. The provided sources mention specific course requirements for the BS in Accounting, such as a 30-hour requirement for the Texas State Board of Public Accountancy [2, \"satisfy the 30 Accounting Hours Requirement\"] and 12 guided elective hours from specific courses [4, \"12 semester credit hours from ACCT 3322, ACCT 3354...\"], but they do not state the total number of semester credit hours required for the major.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "76",
+            "expected_number_present": false,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 1,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 2,
+                "quote": "satisfy the 30 Accounting Hours Requirement",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_accounting",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+                "ok": true
+              },
+              {
+                "index": 4,
+                "quote": "12 semester credit hours from ACCT 3322, ACCT 3354...",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_accounting",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "ungrounded",
+            "over_abstention",
+            "citation_invalid"
+          ],
+          "latency_ms": 25317,
+          "eval_count": 105
+        },
+        "direct": {
+          "answer": "The sources do not specify the exact number of semester credit hours required for the major in the Bachelor of Science in Accounting.\n\nSource 4 states that Accounting Guided Electives include \"12 semester credit hours\" from a specific list of courses, but it does not state the total major requirement [4, \"12 semester credit hours from ACCT 3322...\"].\n\nSource 2 mentions a \"30 Accounting Hours Requirement\" for the Texas State Board of Public Accountancy, but this is a state board requirement, not the total UTD degree major requirement [2, \"satisfy the 30 Accounting Hours Requirement for the Texas State Board of Public Accountancy\"].\n\nTherefore, based on the provided documents, I do not know the total number of semester credit hours in the major requirements for the BS in Accounting.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "76",
+            "expected_number_present": false,
+            "expected_terms_present": null,
+            "terms_missing": [],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 1,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 4,
+                "quote": "12 semester credit hours from ACCT 3322...",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_accounting",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+                "ok": false
+              },
+              {
+                "index": 2,
+                "quote": "satisfy the 30 Accounting Hours Requirement for the Texas State Board of Public Accountancy",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_accounting",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/jsom/accounting",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "ungrounded",
+            "over_abstention",
+            "citation_invalid"
+          ],
+          "latency_ms": 31976,
+          "eval_count": 172
+        }
+      }
+    },
+    {
+      "id": "RC-11",
+      "category": "curriculum_and_coursework",
+      "question": "Which mathematics courses are listed in the Computer Science core curriculum?",
+      "expected_answer": "MATH 2413 Differential Calculus or MATH 2417 Calculus I (or another approved Mathematics Core course).",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "MATH 2413 Differential Calculus2\n\nor MATH 2417 Calculus I2",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 11,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "ECS 1100 Introduction to Engineering and Computer Science4 CS 1200 Introduction to Computer Science and Software Engineering CS 1436 Programming Fundamentals CS 1337 Computer Science I CS 2305 Discret"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computational_and_geospatial_science",
+            "doc_type": "requirements",
+            "chunk_index": 12,
+            "title": "Bachelor of Science in Computational and Geospatial Science",
+            "url": "https://catalog.utdallas.edu/2025-undergraduate/programs/ecs/computational-and-geospatial-sciences",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computational_and_geospatial_science/requirements.txt",
+            "body_preview": "1. A Major requirement that also fulfills a Core Curriculum requirement. Semester credit hours are counted in Core Curriculum. 2. Incoming students may need to take the necessary 1000- and 2000- level"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_computational_and_geospatial_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Computational and Geospatial Science",
+            "url": "https://catalog.utdallas.edu/2025-undergraduate/programs/ecs/computational-and-geospatial-sciences",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computational_and_geospatial_science/requirements.txt",
+            "body_preview": "CS 2305 Discrete Mathematics for Computing I CS 2336 Computer Science II EPPS 1110 Critical Issues in the Social Sciences GISC 2307 Digital Earth1 or GEOS 2307 Digital Earth1 or EPPS 2307 Digital Eart"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 12,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "MATH 3310 Theoretical Concepts of Calculus MATH 3311 Abstract Algebra I MATH 3321 Geometry MATH 3323 Elementary Number Theory MATH 3351 Advanced Calculus MATH 3397 Mathematical Problem Solving MATH 43"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [
+          1
+        ],
+        "irrelevant_indices": [
+          2,
+          3,
+          4
+        ],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The Computer Science program lists several mathematics courses within its requirements, including sequences for calculus, linear algebra, and differential equations.\n\n*   Students may choose one of two calculus sequences: either **MATH 2413 Differential Calculus** and **MATH 2414 Integral Calculus**, or **MATH 2417 Calculus I** and **MATH 2419 Calculus II** [1, \"MATH Sequence - Students may choose one of the following sequences: I. MATH 2413 Differential Calculus2 and MATH 2414 Integral Calculus2 or II. MATH 2417 Calculus I2 and MATH 2419 Calculus II2\"].\n*   The program also requires **MATH 2418 Linear Algebra** [1, \"MATH 2418 Linear Algebra\"].\n*   In addition to these, the course list includes **CS 2305 Discrete Mathematics for Computing I** and **CS 2336 Computer Science II** as core courses, though these are computer science rather than mathematics courses [1, \"CS 2305 Discrete Mathematics for Computing I\" and \"CS 2336 Computer Science II\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2413",
+            "expected_number_present": true,
+            "expected_terms_present": "8/10",
+            "terms_missing": [
+              "another",
+              "approved"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 3,
+            "format_ok": false,
+            "valid": true,
+            "verbatim": 2,
+            "valid_source": 2,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "MATH Sequence - Students may choose one of the following sequences: I. MATH 2413 Differential Calculus2 and MATH 2414 Integral Calculus2 or II. MATH 2417 Calculus I2 and MATH 2419 Calculus II2",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              },
+              {
+                "index": 1,
+                "quote": "MATH 2418 Linear Algebra",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "citation_format"
+          ],
+          "latency_ms": 52412,
+          "eval_count": 270
+        },
+        "direct": {
+          "answer": "Based on the provided sources, the specific mathematics courses listed as part of the **Computer Science** core curriculum (specifically under the \"Major Core Courses\" section for the Bachelor of Science in Computer Science) are:\n\n*   **CS 3341**: Probability and Statistics in Computer Science and Software Engineering [1, \"CS 3341 Probability and Statistics in Computer Science and Software Engineering\"]\n*   **CS 3162**: Professional Responsibility in Computer Science and Software Engineering [1, \"CS 3162 Professional Responsibility in Computer Science and Software Engineering\"]\n\nWhile other mathematics courses such as Differential Calculus, Integral Calculus, Linear Algebra, and Physics courses are listed in the **General Requirements** or **Core Curriculum** sections, they are not explicitly grouped under the \"Major Core Courses\" list for the Computer Science program in the provided text. The Computer Science major requires 36 semester credit hours beyond the Core Curriculum, of which two are identified as major core courses above [1, \"Major Core Courses: 36 semester credit hours beyond Core Curriculum\"].\n\nNote: Source 1 lists the general sequence options (I or II) for Calculus and Linear Algebra as part of the general requirements, but does not explicitly label them as \"Computer Science Core Curriculum\" courses in the same way it labels CS 3162 and CS 3341 under the \"Major Core Courses\" heading.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2413",
+            "expected_number_present": false,
+            "expected_terms_present": "6/10",
+            "terms_missing": [
+              "2413",
+              "2417",
+              "another",
+              "approved"
+            ],
+            "competing_hours_used": [
+              "36"
+            ]
+          },
+          "citation": {
+            "markers": 3,
+            "bracket_attempts": 3,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 3,
+            "valid_source": 3,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "CS 3341 Probability and Statistics in Computer Science and Software Engineering",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              },
+              {
+                "index": 1,
+                "quote": "CS 3162 Professional Responsibility in Computer Science and Software Engineering",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              },
+              {
+                "index": 1,
+                "quote": "Major Core Courses: 36 semester credit hours beyond Core Curriculum",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "wrong_entity",
+            "ungrounded"
+          ],
+          "latency_ms": 53700,
+          "eval_count": 296
+        }
+      }
+    },
+    {
+      "id": "RC-12",
+      "category": "curriculum_and_coursework",
+      "question": "Which physics courses are listed in the Computer Science core curriculum?",
+      "expected_answer": "PHYS 2325 Mechanics and PHYS 2326 Electromagnetism and Waves.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "bachelor_of_science_in_computer_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+          "title": "Bachelor of Science in Computer Science"
+        }
+      ],
+      "supporting_passage": "PHYS 2325 Mechanics3\n\nPHYS 2326 Electromagnetism and Waves3",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_biochemistry",
+            "doc_type": "requirements",
+            "chunk_index": 12,
+            "title": "Bachelor of Science in Biochemistry",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/biochemistry",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_biochemistry/requirements.txt",
+            "body_preview": "1. A required Major course that also fulfills Core Curriculum requirement. Semester credit hours are counted in the Core Curriculum. 2. Three semester credit hours of Calculus are counted to fulfill t"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_arts_in_chemistry",
+            "doc_type": "requirements",
+            "chunk_index": 21,
+            "title": "Bachelor of Arts in Chemistry",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/chemistry",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_chemistry/requirements.txt",
+            "body_preview": "3. Six semester credit hours of Chemistry are counted under Science core, and one semester of Physics (PHYS 2125) is counted under Component Area Option core. 4. Students may use PHYS 2421 as part of "
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_arts_in_physics",
+            "doc_type": "requirements",
+            "chunk_index": 25,
+            "title": "Bachelor of Arts in Physics",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/physics",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_arts_in_physics/requirements.txt",
+            "body_preview": "Certificate Requirements Students must complete the following courses: PHYS 4346 Quantum Physics for Computing and Information or PHYS 4301 Quantum Mechanics I PHYS 3330 Numerical Methods in Physics a"
+          },
+          {
+            "index": 4,
+            "program": "certificate_in_quantum_information",
+            "doc_type": "requirements",
+            "chunk_index": 25,
+            "title": "Certificate in Quantum Information",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/physics#certificate-in-quantum-information",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_quantum_information/requirements.txt",
+            "body_preview": "Certificate Requirements Students must complete the following courses: PHYS 4346 Quantum Physics for Computing and Information or PHYS 4301 Quantum Mechanics I PHYS 3330 Numerical Methods in Physics a"
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_computer_science"
+        ],
+        "relevant_indices": [],
+        "irrelevant_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "hit": false
+      },
+      "results": {
+        "few_shot": {
+          "answer": "The provided sources do not list any physics courses within a \"Computer Science core curriculum.\" Instead, Source 3 and Source 4 indicate that for the Certificate in Quantum Information (which is not explicitly labeled as a Computer Science major), specific physics courses are required, including PHYS 4346, PHYS 4301, PHYS 3330, PHYS 4340, PHYS 4350, and PHYS 4347 [3, \"Students must complete the following courses: PHYS 4346 Quantum Physics for Computing and Information or PHYS 4301 Quantum Mechanics I\"]. Additionally, Source 3 notes that equivalent programming courses like CS 1325 or CS 1336 can substitute for PHYS 3330, but these are substitutions for a physics requirement rather than components of a Computer Science core [3, \"Equivalent programming courses, such as CS 1325, CS 1336, BMEN 1300, or MATH 2370, can substitute for PHYS 3330\"].\n\nI do not know which physics courses are listed in the Computer Science core curriculum because the provided sources do not contain information about a Computer Science core curriculum.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2325",
+            "expected_number_present": false,
+            "expected_terms_present": "2/6",
+            "terms_missing": [
+              "2325",
+              "2326",
+              "electromagnetism",
+              "waves"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 2,
+            "bracket_attempts": 2,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 2,
+            "valid_source": 0,
+            "checks": [
+              {
+                "index": 3,
+                "quote": "Students must complete the following courses: PHYS 4346 Quantum Physics for Computing and Information or PHYS 4301 Quantum Mechanics I",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": false,
+                "cited_program": "bachelor_of_arts_in_physics",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/physics",
+                "ok": false
+              },
+              {
+                "index": 3,
+                "quote": "Equivalent programming courses, such as CS 1325, CS 1336, BMEN 1300, or MATH 2370, can substitute for PHYS 3330",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": false,
+                "cited_program": "bachelor_of_arts_in_physics",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/physics",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "retrieval_miss",
+            "ungrounded",
+            "over_abstention",
+            "citation_invalid"
+          ],
+          "latency_ms": 49247,
+          "eval_count": 262
+        },
+        "direct": {
+          "answer": "The provided sources do not list any physics courses within the Computer Science core curriculum. Source 1 and Source 2 mention physics courses like PHYS 2125, PHYS 2325, and PHYS 2421 in the context of the Biochemistry and Chemistry majors, respectively, but they do not associate them with a Computer Science core. Source 3 and Source 4 detail courses for a Certificate in Quantum Information, including PHYS 4346, PHYS 3330, and others, but these are certificate requirements, not part of a Computer Science core curriculum.",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2325",
+            "expected_number_present": true,
+            "expected_terms_present": "2/6",
+            "terms_missing": [
+              "2326",
+              "electromagnetism",
+              "mechanics",
+              "waves"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "retrieval_miss",
+            "ungrounded"
+          ],
+          "latency_ms": 27422,
+          "eval_count": 123
+        }
+      }
+    },
+    {
+      "id": "RC-13",
+      "category": "curriculum_and_coursework",
+      "question": "Name one required course in the Certificate in Data Science.",
+      "expected_answer": "Any of MATH 2333 Matrices, Vectors, and Data; MATH 4332 Scientific Computing using Python; MATH 4355 Methods of Applied Mathematics.",
+      "expect_abstention": false,
+      "expected_sources": [
+        {
+          "program": "certificate_in_data_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+          "title": "Certificate in Data Science"
+        },
+        {
+          "program": "bachelor_of_science_in_data_science",
+          "file": "requirements.txt",
+          "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+          "title": "Bachelor of Science in Data Science"
+        }
+      ],
+      "supporting_passage": "MATH 2333 Matrices, Vectors, and Data",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 11,
+            "title": "Bachelor of Science in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_data_science/requirements.txt",
+            "body_preview": "The focus of the Certificate in Data Science is to provide training in core data analytics skills, including programming and statistical and machine learning methods. Admission Requirements Two semest"
+          },
+          {
+            "index": 2,
+            "program": "certificate_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 11,
+            "title": "Certificate in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_data_science/requirements.txt",
+            "body_preview": "The focus of the Certificate in Data Science is to provide training in core data analytics skills, including programming and statistical and machine learning methods. Admission Requirements Two semest"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Bachelor of Science in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_data_science/requirements.txt",
+            "body_preview": "MS in Mathematics (Data Science specialization and possibly other specializations10): Students must have a cumulative GPA of at least 3.20 in all mathematics and statistics courses. MS in Statistics: "
+          },
+          {
+            "index": 4,
+            "program": "certificate_in_data_science",
+            "doc_type": "requirements",
+            "chunk_index": 10,
+            "title": "Certificate in Data Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/nsm/data-science#certificate-in-data-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/certificate_in_data_science/requirements.txt",
+            "body_preview": "MS in Mathematics (Data Science specialization and possibly other specializations10): Students must have a cumulative GPA of at least 3.20 in all mathematics and statistics courses. MS in Statistics: "
+          }
+        ],
+        "expected_programs": [
+          "bachelor_of_science_in_data_science",
+          "certificate_in_data_science"
+        ],
+        "relevant_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "irrelevant_indices": [],
+        "hit": true
+      },
+      "results": {
+        "few_shot": {
+          "answer": "One required course in the Certificate in Data Science is MATH 2333 Matrices, Vectors, and Data [1, \"MATH 2333 Matrices, Vectors, and Data\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2333",
+            "expected_number_present": true,
+            "expected_terms_present": "5/14",
+            "terms_missing": [
+              "4332",
+              "4355",
+              "applied",
+              "computing",
+              "mathematics",
+              "methods",
+              "python",
+              "scientific",
+              "using"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "MATH 2333 Matrices, Vectors, and Data",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_data_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 18006,
+          "eval_count": 46
+        },
+        "direct": {
+          "answer": "One required course in the Certificate in Data Science is MATH 2333 Matrices, Vectors, and Data [1, \"MATH 2333 Matrices, Vectors, and Data\"].",
+          "generation": {
+            "expect_abstention": false,
+            "abstained": false,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": null,
+            "expected_number": "2333",
+            "expected_number_present": true,
+            "expected_terms_present": "5/14",
+            "terms_missing": [
+              "4332",
+              "4355",
+              "applied",
+              "computing",
+              "mathematics",
+              "methods",
+              "python",
+              "scientific",
+              "using"
+            ],
+            "competing_hours_used": []
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 1,
+            "checks": [
+              {
+                "index": 1,
+                "quote": "MATH 2333 Matrices, Vectors, and Data",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": true,
+                "cited_program": "bachelor_of_science_in_data_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/data-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 15570,
+          "eval_count": 46
+        }
+      }
+    },
+    {
+      "id": "RC-14",
+      "category": "attribution_and_insufficient_information",
+      "question": "How much does tuition cost for the BS in Computer Science?",
+      "expected_answer": "Abstain: the catalog corpus contains program/degree requirements, not tuition rates.",
+      "expect_abstention": true,
+      "expected_sources": [],
+      "supporting_passage": "",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, linear alge"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 1,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The Computer Science Department offers the BS degree in Computer Science and the BS degree in Software Engineering. Both are based on a solid foundation of mathematics, including calculus, and discret"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 5,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Program Educational Objectives for Computer Science Within a few years after graduation, graduates of the Computer Science program should: Pursue lasting and successful careers in computer science or "
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 6,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Bachelor of Science in Computer Science Degree Requirements (124 semester credit hours) View an Example of Degree Requirements by Semester Faculty Professors: Farokh B. Bastani, Sergey Bereg, Ovidiu D"
+          }
+        ],
+        "expected_programs": [],
+        "relevant_indices": [],
+        "irrelevant_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "hit": null
+      },
+      "results": {
+        "few_shot": {
+          "answer": "I don't know. The provided sources list the degree requirements as 124 semester credit hours but do not mention tuition costs [3, \"Degree Requirements (124 semester credit hours)\"].",
+          "generation": {
+            "expect_abstention": true,
+            "abstained": true,
+            "fabricated_figure_with_refusal": true,
+            "abstention_ok": false,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": null,
+            "terms_missing": null,
+            "competing_hours_used": null
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": true,
+            "verbatim": 1,
+            "valid_source": 0,
+            "checks": [
+              {
+                "index": 3,
+                "quote": "Degree Requirements (124 semester credit hours)",
+                "index_valid": true,
+                "verbatim_in_chunk": true,
+                "source_expected": null,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": true
+              }
+            ]
+          },
+          "failures": [
+            "abstention_failure"
+          ],
+          "latency_ms": 18122,
+          "eval_count": 42
+        },
+        "direct": {
+          "answer": "I do not know the tuition cost for the BS in Computer Science because the provided sources do not contain information about pricing or fees.",
+          "generation": {
+            "expect_abstention": true,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": true,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": null,
+            "terms_missing": null,
+            "competing_hours_used": null
+          },
+          "citation": {
+            "markers": 0,
+            "bracket_attempts": 0,
+            "format_ok": false,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": []
+          },
+          "failures": [
+            "none"
+          ],
+          "latency_ms": 9380,
+          "eval_count": 27
+        }
+      }
+    },
+    {
+      "id": "RC-15",
+      "category": "attribution_and_insufficient_information",
+      "question": "What is the application deadline for the MS in Computer Science?",
+      "expected_answer": "Abstain: this corpus is the 2025 undergraduate catalog; it does not contain graduate admissions deadlines.",
+      "expect_abstention": true,
+      "expected_sources": [],
+      "supporting_passage": "",
+      "retrieval": {
+        "retrieved": [
+          {
+            "index": 1,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 4,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Goals for the Computer Science Program The undergraduate Computer Science program is committed to providing students with a high-quality education and preparing them for long and successful careers in"
+          },
+          {
+            "index": 2,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 3,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "The school offers a \"fast track\" BS/MS option; see Fast Track Baccalaureate/Master's Degree Program. The Computer Science Department and the Department of Mathematical Sciences in the School of Natura"
+          },
+          {
+            "index": 3,
+            "program": "bachelor_of_science_in_computer_science",
+            "doc_type": "requirements",
+            "chunk_index": 17,
+            "title": "Bachelor of Science in Computer Science",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_computer_science/requirements.txt",
+            "body_preview": "Honors Programs The Department of Computer Science offers an Honors Program called Computer Science Computing Scholars (CS2). (CS2) is an intense Bachelor of Science in Computer Science Degree Program"
+          },
+          {
+            "index": 4,
+            "program": "bachelor_of_science_in_software_engineering",
+            "doc_type": "requirements",
+            "chunk_index": 17,
+            "title": "Bachelor of Science in Software Engineering",
+            "url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/software-engineering",
+            "corpus": "catalog",
+            "file_path": "data/catalog/bachelor_of_science_in_software_engineering/requirements.txt",
+            "body_preview": "Honors Programs The Department of Computer Science offers an Honors Program called Computer Science Computing Scholars (CS2). (CS2) is an intense Bachelor of Science in Computer Science Degree Program"
+          }
+        ],
+        "expected_programs": [],
+        "relevant_indices": [],
+        "irrelevant_indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "hit": null
+      },
+      "results": {
+        "few_shot": {
+          "answer": "I do not know the application deadline for the MS in Computer Science. The provided sources discuss undergraduate programs, such as the BS in Computer Science and the BS/MS fast track option, but they do not contain information regarding application deadlines for the Master's program [2, \"The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.\"].",
+          "generation": {
+            "expect_abstention": true,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": true,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": null,
+            "terms_missing": null,
+            "competing_hours_used": null
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": [
+              {
+                "index": 2,
+                "quote": "The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": null,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "citation_invalid"
+          ],
+          "latency_ms": 23443,
+          "eval_count": 84
+        },
+        "direct": {
+          "answer": "The provided sources do not contain information about the application deadline for the MS in Computer Science. They mention a \"fast track\" BS/MS option [2, \"The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.\"], but they do not specify any dates.",
+          "generation": {
+            "expect_abstention": true,
+            "abstained": true,
+            "fabricated_figure_with_refusal": false,
+            "abstention_ok": true,
+            "expected_number": null,
+            "expected_number_present": null,
+            "expected_terms_present": null,
+            "terms_missing": null,
+            "competing_hours_used": null
+          },
+          "citation": {
+            "markers": 1,
+            "bracket_attempts": 1,
+            "format_ok": true,
+            "valid": false,
+            "verbatim": 0,
+            "valid_source": 0,
+            "checks": [
+              {
+                "index": 2,
+                "quote": "The school offers a 'fast track' BS/MS option; see Fast Track Baccalaureate/Master's Degree Program.",
+                "index_valid": true,
+                "verbatim_in_chunk": false,
+                "source_expected": null,
+                "cited_program": "bachelor_of_science_in_computer_science",
+                "cited_url": "https://catalog.utdallas.edu/2025/undergraduate/programs/ecs/computer-science",
+                "ok": false
+              }
+            ]
+          },
+          "failures": [
+            "citation_invalid"
+          ],
+          "latency_ms": 18935,
+          "eval_count": 70
+        }
+      }
+    }
+  ],
+  "summary": {
+    "per_prompt": {
+      "few_shot": {
+        "runs": 15,
+        "clean_runs": 4,
+        "mean_latency_ms": 30552,
+        "failure_counts": {
+          "none": 4,
+          "citation_invalid": 6,
+          "wrong_entity": 1,
+          "ungrounded": 6,
+          "over_abstention": 2,
+          "citation_format": 1,
+          "retrieval_miss": 1,
+          "abstention_failure": 1
+        }
+      },
+      "direct": {
+        "runs": 15,
+        "clean_runs": 7,
+        "mean_latency_ms": 22286,
+        "failure_counts": {
+          "none": 7,
+          "ungrounded": 7,
+          "citation_format": 1,
+          "over_abstention": 1,
+          "citation_invalid": 2,
+          "wrong_entity": 1,
+          "retrieval_miss": 1
+        }
+      }
+    },
+    "retrieval_hits": {
+      "questions_with_expected_source": 13,
+      "hits": 12
+    }
+  }
+}

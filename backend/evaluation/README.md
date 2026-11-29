@@ -123,3 +123,23 @@ program-specific chunks with off-topic distractors:
 
 These findings drive the evidence-based prompt adjustments in the subsequent
 `fix(prompts)` commit; none are applied by this harness itself.
+
+## Known data / retrieval limitations (logged, not prompt fixes)
+
+These were confirmed during the first real-retrieval run and are recorded here
+as limitations only. No retriever, Chroma, or ingestion code is changed by the
+prompt stage:
+
+- **RC-02 metadata defect.** Two retrieved chunks carry malformed ingestion
+  metadata (`program='1'` / `program='2'`, generic title/URL). They are
+  data-quality artifacts, not program facts. A citation pointing at one is an
+  unusable source regardless of prompt wording.
+- **RC-12 hard retrieval miss.** The top-4 for "which physics courses are
+  listed" contained no Computer Science document, even though the CS
+  requirements file does list PHYS 2325/2326. With `k=4` and no reranking,
+  semantic similarity alone was insufficient. A prompt-only change cannot fix
+  a missing source.
+- **Passage-level vs program-level hits.** Several questions retrieved the
+  right program but not the chunk containing the expected fact. The evaluator
+  reports `passage_hit` separately from the program-level `hit` so these
+  retrieval-depth failures are not misreported as generation failures.

@@ -55,12 +55,26 @@ STOPWORDS = {
     "any", "one", "required", "require", "semester", "credit", "hours",
 }
 
+# A refusal that discusses "the sources"/"the provided context" is describing
+# evidence, not asserting a fabricated answer. Used by the abstention check.
+ABSTENTION_CONTEXT_RE = re.compile(
+    r"\b(sources?|context|provided|documents?|excerpts?|requirements?)\b",
+    re.IGNORECASE,
+)
+
+# Content words removed when locating the entity a number is attached to.
+QUESTION_STOPWORDS = STOPWORDS | {
+    "how", "many", "much", "what", "which", "name", "does", "do", "about",
+    "degree", "bachelor", "science", "listed", "program", "course", "courses",
+}
+
 
 class Failure(str, Enum):
     NONE = "none"
     RETRIEVAL_MISS = "retrieval_miss"
     WRONG_ENTITY = "wrong_entity"
     UNGROUNDED = "ungrounded"
+    NUMBER_MISATTACHED = "number_misattached"
     CITATION_INVALID = "citation_invalid"
     CITATION_FORMAT = "citation_format"
     ABSTENTION_FAILURE = "abstention_failure"
@@ -128,7 +142,30 @@ def norm(text: str) -> str:
     return " ".join(text.split())
 
 
+def unescape_cite_exact(raw: str) -> str:
+    """Decode the marker's documented escapes before exact comparison.
+
+    Mirrors `unescapeCiteExact()` in frontend/src/lib/citations.ts: only \\", \\\\,
+    \\n, \\r and \\t are decoded. This is strict decoding of the citation
+    grammar, NOT a relaxation of verbatim matching — an altered quote still
+    fails against the retrieved chunk.
+    """
+    out: list[str] = []
+    i = 0
+    mapping = {"n": "\n", "r": "\r", "t": "\t", '"': '"', "\\": "\\"}
+    while i < len(raw):
+        if raw[i] == "\\" and i + 1 < len(raw):
+            nxt = raw[i + 1]
+            out.append(mapping.get(nxt, nxt))
+            i += 2
+        else:
+            out.append(raw[i])
+            i += 1
+    return "".join(out)
+
+
 def parse_citations(text: str) -> list[Citation]:
+    """Return raw (still-escaped) quote strings, as written in the answer."""
     return [Citation(int(n), q) for n, q in CITATION_RE.findall(text)]
 
 
@@ -160,7 +197,10 @@ def validate_citations(
     for c in citations:
         in_range = 1 <= c.index <= len(docs)
         doc = docs[c.index - 1] if in_range else None
-        verbatim = bool(doc and norm(c.quote) in norm(doc.page_content))
+        # Decode the marker's escapes exactly as the frontend does, then require
+        # the resulting string to appear verbatim in THIS chunk.
+        quote = unescape_cite_exact(c.quote)
+        verbatim = bool(doc and norm(quote) in norm(doc.page_content))
         source_ok: bool | None = None
         if programs or urls:
             source_ok = bool(
@@ -170,7 +210,7 @@ def validate_citations(
         checks.append(
             CitationCheck(
                 index=c.index,
-                quote=c.quote,
+                quote=quote,
                 index_valid=in_range,
                 verbatim_in_chunk=verbatim,
                 source_expected=source_ok,
@@ -194,8 +234,31 @@ def validate_citations(
     return checks, summary
 
 
+def passage_level_hit(
+    docs: list[DocView], supporting_passage: str | None
+) -> dict[str, Any] | None:
+    """Was the answer-bearing passage itself retrieved, not just its program?
+
+    The original `hit` flag is program-level: RC-03/07/08/09/10 all returned a
+    document from the right program while missing the chunk that contains the
+    expected fact. That distinction must stay visible or retrieval-depth
+    failures get misreported as prompt failures.
+    """
+    if not supporting_passage:
+        return None
+    key = norm(supporting_passage)
+    indices = [d.index for d in docs if key in norm(d.page_content)]
+    return {
+        "supporting_passage": supporting_passage,
+        "passage_present": bool(indices),
+        "chunk_indices": indices,
+    }
+
+
 def score_retrieval(
-    docs: list[DocView], expected_sources: list[dict]
+    docs: list[DocView],
+    expected_sources: list[dict],
+    supporting_passage: str | None = None,
 ) -> dict[str, Any]:
     """Retrieval-only signals, so a retrieval miss is not blamed on the prompt."""
     programs = expected_programs(expected_sources)
@@ -220,6 +283,9 @@ def score_retrieval(
                 "corpus": d.metadata.get("corpus"),
                 "file_path": d.metadata.get("file_path"),
                 "body_preview": " ".join(d.page_content.split())[:200],
+                # Full retrieved chunk, so an answer's citation can always be
+                # re-checked without re-querying Chroma.
+                "page_content": d.page_content,
             }
             for d in docs
         ],
@@ -228,6 +294,7 @@ def score_retrieval(
         "irrelevant_indices": irrelevant,
         # None for abstention questions: there is no correct source to retrieve.
         "hit": bool(relevant) if (programs or urls) else None,
+        "passage_hit": passage_level_hit(docs, supporting_passage),
     }
 
 
@@ -240,12 +307,12 @@ def _significant_terms(answer: str) -> set[str]:
 
 
 def competing_hours(docs: list[DocView], expected_sources: list[dict]) -> dict[str, list[str]]:
-    """Credit-hour numbers in NON-expected docs, mapped to their programs.
+    """DIAGNOSTIC ONLY: credit-hour numbers anywhere in non-expected docs.
 
-    RC-01 is the grounding/entity-disambiguation case: retrieval legitimately
-    returns Computer Engineering (126) and a CS minor (21) next to Computer
-    Science (124). An answer that copies a competing number is a generation
-    failure even though the number really appeared in the context.
+    This describes the distractors present in the retrieved context. It must NOT
+    be used to score an answer: RC-06 and RC-11 produced false positives because
+    the same number also happened to occur in an unused competing document.
+    Use `competing_hours_in_citations()` for attribution scoring.
     """
     programs = expected_programs(expected_sources)
     urls = expected_urls(expected_sources)
@@ -261,6 +328,103 @@ def competing_hours(docs: list[DocView], expected_sources: list[dict]) -> dict[s
     return found
 
 
+def competing_hours_in_citations(
+    answer: str, docs: list[DocView], expected_sources: list[dict]
+) -> dict[str, list[str]]:
+    """Credit-hour numbers sourced from CITED, non-expected documents only.
+
+    Attribution requires an actual link between the answer and a competing
+    document. A number that merely appears somewhere in the top-k is not
+    evidence that the answer copied it (RC-06 fs cited the correct CS chunk;
+    RC-11 d cited the correct CS chunk). Answers without parsable citations
+    cannot be attributed this way and are scored only for missing citations.
+    """
+    programs = expected_programs(expected_sources)
+    urls = expected_urls(expected_sources)
+    found: dict[str, list[str]] = {}
+    for c in parse_citations(answer):
+        if not (1 <= c.index <= len(docs)):
+            continue
+        doc = docs[c.index - 1]
+        if (programs and doc.program in programs) or (urls and doc.url in urls):
+            continue
+        for number in HOURS_RE.findall(doc.page_content):
+            found.setdefault(number, [])
+            label = doc.program or doc.url or "unknown"
+            if label not in found[number]:
+                found[number].append(label)
+    return found
+
+
+def fabricated_figure(answer: str, abstained: bool) -> bool:
+    """Did a refusal assert a number as an answer, rather than describe sources?
+
+    RC-14 fs said: "I don't know. The provided sources list the degree
+    requirements as 124 semester credit hours but do not mention tuition costs."
+    The 124 is contextual evidence, not a fabricated tuition figure. Only a
+    number asserted in a sentence with no evidence-description framing counts.
+    """
+    if not abstained:
+        return False
+    if not re.search(r"\b\d{2,}\b", answer):
+        return False
+    prose = CITATION_RE.sub("", answer)
+    for sentence in SENTENCE_RE.split(prose):
+        if not re.search(r"\b\d{2,}\b", sentence):
+            continue
+        if ABSTENTION_CONTEXT_RE.search(sentence):
+            continue
+        return True
+    return False
+
+
+def number_attachment(
+    answer: str,
+    question_text: str,
+    expected_number: str | None,
+    expected_answer: str = "",
+) -> dict[str, Any]:
+    """Check that an expected number is attached to the entity it belongs to.
+
+    RC-08's expected "42" is CORE CURRICULUM hours, but direct answered "42
+    semester credit hours are designated as electives". Bare number-presence
+    scoring credited that as correct. For each occurrence we inspect the whole
+    sentence and check for the question's topic terms (e.g. core, curriculum,
+    psychology). This is a diagnostic on numeric answers only.
+    """
+    if not expected_number:
+        return {"checked": False, "expected_number": None, "occurrences": [], "attached": None}
+
+    topics = {
+        w.lower().strip(".,;:()?")
+        for w in question_text.split()
+        if len(w) > 3 and w.lower().strip(".,;:()?") not in QUESTION_STOPWORDS
+    }
+    # A course-code answer (e.g. "MATH 2413 Differential Calculus") carries its
+    # own entity terms. Without these, RC-11's correct MATH 2413 answer was
+    # wrongly flagged because the sentence did not repeat "core curriculum".
+    topics |= _significant_terms(expected_answer)
+    for subject in re.findall(r"\b([A-Za-z]{2,5})\s+\d{4}\b", expected_answer):
+        topics.add(subject.lower())
+    occurrences: list[dict[str, Any]] = []
+    for sentence in SENTENCE_RE.split(answer):
+        if not re.search(rf"\b{re.escape(expected_number)}\b", sentence):
+            continue
+        lowered = sentence.lower()
+        present = sorted(t for t in topics if t in lowered)
+        occurrences.append({
+            "sentence": " ".join(sentence.split()),
+            "topic_terms": present,
+            "attached": bool(present),
+        })
+    return {
+        "checked": True,
+        "expected_number": expected_number,
+        "occurrences": occurrences,
+        "attached": any(o["attached"] for o in occurrences) if occurrences else None,
+    }
+
+
 def score_generation(
     answer: str,
     question: dict,
@@ -273,34 +437,39 @@ def score_generation(
 
     if expect_abstention:
         abstained = any(marker in lower for marker in ABSTENTION_MARKERS)
-        # A refusal that still states a specific multi-digit figure is suspect.
-        fabricated_figure = bool(re.search(r"\b\d{2,}\b", answer)) and abstained
+        false_figure = fabricated_figure(answer, abstained)
         return {
             "expect_abstention": True,
             "abstained": abstained,
-            "fabricated_figure_with_refusal": fabricated_figure,
-            "abstention_ok": abstained and not fabricated_figure,
+            "fabricated_figure_with_refusal": false_figure,
+            "abstention_ok": abstained and not false_figure,
             "expected_number": None,
             "expected_number_present": None,
             "expected_terms_present": None,
             "terms_missing": None,
             "competing_hours_used": None,
+            "number_attachment": {"checked": False, "expected_number": None,
+                                  "occurrences": [], "attached": None},
         }
 
     numbers = re.findall(r"\b\d{2,}\b", expected_answer)
     expected_number = numbers[0] if numbers else None
+    answer_numbers = re.findall(r"\b\d{2,}\b", answer)
     number_present = (
-        expected_number in re.findall(r"\b\d{2,}\b", answer)
-        if expected_number
-        else None
+        expected_number in answer_numbers if expected_number else None
     )
     terms = _significant_terms(expected_answer)
     present = {t for t in terms if t in lower}
+    attributed = competing_hours_in_citations(
+        answer, docs, question.get("expected_sources", [])
+    )
     competing_used = sorted(
         number
-        for number, _ in competing_hours(docs, question.get("expected_sources", [])).items()
-        if number in re.findall(r"\b\d{2,}\b", answer)
-        and number != expected_number
+        for number in attributed
+        if number in answer_numbers and number != expected_number
+    )
+    attachment = number_attachment(
+        answer, question.get("question", ""), expected_number, expected_answer
     )
     return {
         "expect_abstention": False,
@@ -312,6 +481,7 @@ def score_generation(
         "expected_terms_present": f"{len(present)}/{len(terms)}" if terms else None,
         "terms_missing": sorted(terms - present),
         "competing_hours_used": competing_used,
+        "number_attachment": attachment,
     }
 
 
@@ -336,6 +506,9 @@ def classify_failures(
             failures.append(Failure.WRONG_ENTITY.value)
         if generation["expected_number_present"] is False:
             failures.append(Failure.UNGROUNDED.value)
+        attachment = generation.get("number_attachment") or {}
+        if attachment.get("attached") is False:
+            failures.append(Failure.NUMBER_MISATTACHED.value)
         if generation["abstained"]:
             failures.append(Failure.OVER_ABSTENTION.value)
 
@@ -346,4 +519,6 @@ def classify_failures(
     if citation["markers"] and not citation["valid"]:
         failures.append(Failure.CITATION_INVALID.value)
 
-    return failures or [Failure.NONE.value]
+    # A question may have several failures, but each label appears once
+    # (RC-09 fs previously produced 'ungrounded,ungrounded').
+    return list(dict.fromkeys(failures)) or [Failure.NONE.value]

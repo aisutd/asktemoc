@@ -53,8 +53,12 @@ RULES
 - Support every factual sentence with an inline citation: [n, "short verbatim quote"].
     * n is the source number the quote came from.
     * The quote must be copied character-for-character from that source's body (the text between its "---" lines), and be short: one sentence or one clause.
+    * Copy punctuation exactly. If the source text contains double quotation marks inside the text (for example a "fast track" option), keep them as double quotes and escape each one with a backslash inside the marker: [n, "a \\"fast track\\" option"]. Never substitute single quotes.
+    * Never truncate a quote with "..." or any ellipsis. Quote one complete, contiguous span exactly as it appears in the source.
+    * Use exactly one contiguous quote per marker. For two separate quotes, write two markers: [n, "first quote"] and [n, "second quote"]. Do not join two quotes inside a single marker.
     * Do not paraphrase inside the quotes, and do not join keywords with commas.
-- If the sources do not answer the question, say you do not know. Do not guess.
+- Do not infer or guess. State only facts explicitly present in the retrieved sources. Never invent a school, department, program identity, total, deadline, course, or any other detail that the sources do not state.
+- Say you do not know only when none of the retrieved sources contain the answer. One unrelated chunk, or a quote you cannot locate, is not proof the sources lack the fact: check the other numbered sources before abstaining. If the answer is present in a retrieved source, answer it instead of abstaining.
 - Do not use knowledge from outside the sources, and do not invent citations."""
 
 _HEADER = """\
@@ -98,7 +102,17 @@ URL: https://catalog.example.edu/widget
 ---
 The BS in Widget Engineering requires 126 semester credit hours.
 ---
-Answer: I don't know. The provided sources cover the BS in Widget Engineering requirements but do not mention graduate tuition."""
+Answer: I don't know. The provided sources cover the BS in Widget Engineering requirements but do not mention graduate tuition.
+
+Example 4 (embedded quotation marks and one quote per marker)
+Question: Does the BS in Widget Engineering offer a fast track BS/MS option?
+NUMBERED SOURCES:
+### Source 1
+URL: https://catalog.example.edu/widget
+---
+The school offers a "fast track" BS/MS option for qualified seniors. Qualified seniors may take up to 15 graduate semester credit hours.
+---
+Answer: Yes. The school offers a "fast track" BS/MS option for qualified seniors [1, "The school offers a \\"fast track\\" BS/MS option for qualified seniors."]. Qualified seniors may take up to 15 graduate semester credit hours [1, "Qualified seniors may take up to 15 graduate semester credit hours."]."""
 
 
 def _compose(body: str, **parts: str) -> str:
