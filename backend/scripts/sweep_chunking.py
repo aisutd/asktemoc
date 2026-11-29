@@ -154,11 +154,22 @@ METRICS = (["nDCG@10", "MRR@10", "R@5", "R@10"]
 		   + [f"{m}@{b}tok" for b in TOKEN_BUDGETS for m in ("R", "CP", "CPmax", "chunks")]
 		   + [f"{m}@{k}chunks" for k in CHUNK_COUNTS for m in ("R", "CP", "CPmax")])
 
+def cache_file(name, model):
+	"""Where one config's chunk vectors are cached, e.g. .cache/sweep_text-embedding-3-large_768-96.npz."""
+	return CACHE_DIR / f"sweep_{model}_{name.replace('/', '-')}.npz"
+
+
+def search(index, by_id, query_vec, k=POOL):
+	"""Top-k chunks for one query vector, each with its token count attached."""
+	hits = index.search(query_vec, k)
+	for h in hits:
+		h["tokens"] = by_id[h["chunk_id"]]["tokens"]
+	return hits
 
 def run_config(name, chunks, model, questions, embed_query):
 	"""Embed chunks (cached), search every question, return {question_id: metrics}."""
 	from retrieval.local_dense import embed_chunks, load_index
-	path = CACHE_DIR / f"sweep_{model}_{name.replace('/', '-')}.npz"
+	path = cache_file(name, model)
 	new = embed_chunks(chunks, model=model, path=path,
 					   on_batch=lambda done, total: print(f"  embedding {name} {short(model)}: "
 														 f"{done}/{total}", end="\r", flush=True))
@@ -168,9 +179,7 @@ def run_config(name, chunks, model, questions, embed_query):
 	by_id = {c["chunk_id"]: c for c in chunks}
 	out = {}
 	for q in questions:
-		hits = index.search(embed_query(q["question"]), POOL)
-		for h in hits:
-			h["tokens"] = by_id[h["chunk_id"]]["tokens"]
+		hits = search(index, by_id, embed_query(q["question"]))
 		out[q["id"]] = score_question(q, hits, chunks)
 	out["_chunks"] = len(chunks)
 	return out
