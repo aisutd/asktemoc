@@ -41,3 +41,9 @@ def test_source_numbers_match_prompt_and_citations(monkeypatch):
     answer = "".join(e["delta"] for e in events if e["type"] == "text")
     assert _citations(answer, sources) == [
         {"source_index": 3, "quote": "Body number 3.", "url": "https://x.test/3", "title": "doc3"}]
+
+
+def test_locked_generation_config():
+    assert (chain_module.GENERATION_TEMPERATURE, chain_module.GENERATION_TOP_P,
+            chain_module.RETRIEVAL_K) == (0.0, 1.0, 5)
+    assert chain_module.retriever_service is not None
