@@ -4,8 +4,9 @@ from evaluation.prompts import VARIANTS
 CONTEXT = format_numbered_retrieval_context([("Body {with braces}.", "https://x.test/a", "A")])
 
 
-def test_four_variants():
-    assert list(VARIANTS) == ["current", "direct", "few_shot", "chain_of_thought"]
+def test_variants():
+    assert list(VARIANTS) == ["current", "direct", "few_shot", "chain_of_thought",
+                              "revised"]
 
 
 def test_all_render_same_context_and_question():
