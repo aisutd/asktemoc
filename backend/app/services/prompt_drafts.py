@@ -1,8 +1,9 @@
 """
 Role C prompt variants for the generation ablation.
 
-Variants: direct, few_shot, chain_of_thought. The control ("current") is a
-frozen copy of main's prompt, in evaluation/baseline_prompt.py.
+Variants: direct, few_shot, chain_of_thought, and revised (added in Week 4).
+The app uses revised, through prompt_service. The control ("current") is a
+frozen copy of the earlier prompt, in evaluation/baseline_prompt.py.
 
 Contract with the app
 ---------------------
@@ -189,11 +190,49 @@ Question: {question}
 cot_prompt_template = PromptTemplate.from_template(cot_template)
 
 
+# ---------------------------------------------------------------------------
+# REVISED — direct, plus rules for the citation failures seen in Week 3 on
+# gpt-4o-mini: altered punctuation, wrong source number, quotes stitched
+# across lines.
+# ---------------------------------------------------------------------------
+_EXACT_QUOTE_RULES = """\
+WHEN THE SOURCES DO NOT COVER THE QUESTION
+- If no source mentions what was asked about, reply only that you do not know based on the available sources. Give no general advice, likely locations, offices or fees.
+
+BEFORE WRITING EACH CITATION
+- Pick one short span from a single line of one source. Do not quote a list that runs over several lines; cite one line of it.
+- Copy that span exactly, keeping punctuation, capital letters, "|" and "*" characters, and footnote digits stuck to words (write "Calculus I1" if the source says "Calculus I1").
+- Use the number of the source you copied from. Several sources can contain similar text; check that the span is inside that source's body."""
+
+revised_template = _compose(
+    """\
+<<HEADER>>
+
+<<RULES>>
+
+<<EXACT>>
+
+NUMBERED SOURCES:
+{context}
+
+Question: {question}
+
+Answer in plain prose. Add [n, "verbatim quote"] after each supported claim.
+""",
+    HEADER=_HEADER,
+    RULES=_CITATION_RULES,
+    EXACT=_EXACT_QUOTE_RULES,
+)
+
+revised_prompt_template = PromptTemplate.from_template(revised_template)
+
+
 # Registry for the Week 2 harness: iterate and score without editing this file.
 DRAFT_PROMPTS: dict[str, PromptTemplate] = {
     "direct": direct_prompt_template,
     "few_shot": few_shot_prompt_template,
     "chain_of_thought": cot_prompt_template,
+    "revised": revised_prompt_template,
 }
 
 # Marks where chain-of-thought reasoning ends and the user-facing answer begins.
