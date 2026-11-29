@@ -1,0 +1,12 @@
+{"label": "mock:current", "model": "gpt-4o-mini", "in": 556, "out": 90, "usd": 0.00013739999999999998}
+{"label": "mock:current", "model": "gpt-4o-mini", "in": 556, "out": 90, "usd": 0.00013739999999999998}
+{"label": "mock:current", "model": "gpt-4o-mini", "in": 556, "out": 90, "usd": 0.00013739999999999998}
+{"label": "mock:direct", "model": "gpt-4o-mini", "in": 596, "out": 90, "usd": 0.0001434}
+{"label": "mock:direct", "model": "gpt-4o-mini", "in": 596, "out": 90, "usd": 0.0001434}
+{"label": "mock:direct", "model": "gpt-4o-mini", "in": 596, "out": 90, "usd": 0.0001434}
+{"label": "mock:few_shot", "model": "gpt-4o-mini", "in": 1031, "out": 90, "usd": 0.00020865}
+{"label": "mock:few_shot", "model": "gpt-4o-mini", "in": 1031, "out": 83, "usd": 0.00020444999999999998}
+{"label": "mock:few_shot", "model": "gpt-4o-mini", "in": 1031, "out": 83, "usd": 0.00020444999999999998}
+{"label": "mock:chain_of_thought", "model": "gpt-4o-mini", "in": 716, "out": 201, "usd": 0.000228}
+{"label": "mock:chain_of_thought", "model": "gpt-4o-mini", "in": 716, "out": 210, "usd": 0.00023339999999999998}
+{"label": "mock:chain_of_thought", "model": "gpt-4o-mini", "in": 716, "out": 202, "usd": 0.00022859999999999997}
