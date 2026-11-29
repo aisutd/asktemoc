@@ -28,3 +28,6 @@ chroma_db/
 *.env
 asktemoc.db
 app/services/data/general/
+
+# Role C generation evaluation tests (t*.py above would ignore them)
+!evaluation/test_*.py
