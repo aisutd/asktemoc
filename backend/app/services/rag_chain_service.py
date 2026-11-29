@@ -24,6 +24,12 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
+# Locked from the generation evaluation (backend/evaluation/results/week6_final_config.md).
+# Re-run the evaluation before changing these or the prompt.
+GENERATION_TEMPERATURE = 0.0
+GENERATION_TOP_P = 1.0
+RETRIEVAL_K = 5
+
 
 def _get_llm():
     """Chat models only so retrieval + prompt can stream with `.astream()`."""
@@ -33,8 +39,8 @@ def _get_llm():
 
         return ChatOpenAI(
             model=settings.OPENAI_MODEL,
-            temperature=0.15,
-            top_p=0.9,
+            temperature=GENERATION_TEMPERATURE,
+            top_p=GENERATION_TOP_P,
             api_key=settings.OPENAI_API_KEY,
         )
     from langchain_ollama import ChatOllama
@@ -42,8 +48,8 @@ def _get_llm():
     return ChatOllama(
         model=settings.OLLAMA_MODEL,
         base_url=settings.OLLAMA_BASE_URL.rstrip("/"),
-        temperature=0.15,
-        top_p=0.9,
+        temperature=GENERATION_TEMPERATURE,
+        top_p=GENERATION_TOP_P,
     )
 
 
@@ -59,7 +65,7 @@ class RagChainService:
             self._llm = _get_llm()
         return self._llm
 
-    def get_chain(self, k: int = 5):
+    def get_chain(self, k: int = RETRIEVAL_K):
         """
         Fresh retriever each call so it always uses current `DATABASE_URL` (e.g. Neon) data.
         """
@@ -103,7 +109,7 @@ class RagChainService:
         return "".join(parts)
 
     async def astream_rag(
-        self, message: str, k: int = 5
+        self, message: str, k: int = RETRIEVAL_K
     ) -> AsyncIterator[dict]:
         """
         Retrieve from pgvector first, then stream LLM tokens (true model streaming).
