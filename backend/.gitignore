@@ -34,3 +34,6 @@ app/services/data/general/
 .DS_Store
 .vscode/
 .idea/
+
+# retrieval eval caches (embeddings, BM25 chunks)
+.cache/
