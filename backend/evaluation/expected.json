@@ -1,0 +1,128 @@
+{
+ "facts": {
+  "Q2": [
+   "\\b124\\b"
+  ],
+  "Q3": [
+   "MATH 241[47]",
+   "MATH 24(15|19)",
+   "MATH 2420"
+  ],
+  "Q4": [
+   "\\b15\\b",
+   "PHYS 4340",
+   "PHYS 4350",
+   "PHYS 4347"
+  ],
+  "Q6": [
+   "COMM 3350",
+   "COMM 3340"
+  ],
+  "Q7": [
+   "ROTC",
+   "MILS 3341",
+   "MILS 4342"
+  ],
+  "Q8": [
+   "ATCM 3340",
+   "ATCM 3336",
+   "ATCM 3337"
+  ],
+  "Q10": [
+   "\\b120\\b"
+  ],
+  "Q14": [
+   "\\b124\\b",
+   "\\b128\\b"
+  ],
+  "Q19": [
+   "CS 4389",
+   "CS 4393",
+   "CS 4398",
+   "CS 4459"
+  ],
+  "Q23": [
+   "MATH 2333",
+   "MATH 4332",
+   "STAT 3355",
+   "STAT 4360"
+  ],
+  "Q27": [
+   "ENTP 3301",
+   "\\b9\\b|ENTP 33[26]"
+  ],
+  "Q33": [
+   "\\bP/1|Probability",
+   "\\bFM\\b|Financial Mathematics",
+   "SRM|Statistics for Risk Modeling",
+   "\\bPA\\b|Predictive Analytics"
+  ],
+  "Q34": [
+   "MATH 241[37]",
+   "CHEM 131[15]",
+   "CHEM 131[26]"
+  ],
+  "Q39": [
+   "\\b15\\b",
+   "police|law enforcement|mental health"
+  ],
+  "Q43": [
+   "PSY 2301",
+   "BBSU 1100"
+  ],
+  "Q46": [
+   "\\b120\\b",
+   "\\b42\\b"
+  ],
+  "Q49": [
+   "Teacher Development Center|\\bTDC\\b",
+   "UTeach",
+   "Interdisciplinary Studies",
+   "Natural Sciences"
+  ],
+  "Q52": [
+   "\\$30\\b"
+  ],
+  "Q53": [
+   "Fall 2026",
+   "Spring 2027",
+   "Summer 2027"
+  ],
+  "Q54": [
+   "UTeach",
+   "Teacher Development Center",
+   "STEM|math"
+  ],
+  "Q55": [
+   "bursar@utdallas\\.edu",
+   "9 a\\.?m\\.?",
+   "5 p\\.?m\\.?"
+  ]
+ },
+ "out_of_corpus": [
+  {
+   "id": "X1",
+   "question": "how much is rent for a University Village apartment per month?"
+  },
+  {
+   "id": "X2",
+   "question": "What are the dining hall hours on weekends?"
+  },
+  {
+   "id": "X3",
+   "question": "How do I buy a parking permit?"
+  },
+  {
+   "id": "X4",
+   "question": "what time does the library close during finals?"
+  },
+  {
+   "id": "X5",
+   "question": "Does UTD offer student health insurance and what does it cost?"
+  },
+  {
+   "id": "X6",
+   "question": "How do I replace a lost Comet Card?"
+  }
+ ]
+}
