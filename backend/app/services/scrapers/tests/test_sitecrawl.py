@@ -253,3 +253,47 @@ def test_boilerplate_needs_enough_pages_to_mean_anything():
     assert dedupe.boilerplate_lines(pages) == set()                  # 5 pages is too few
     pages = [f"Menu line\n{para(f'p{i}', 50)}" for i in range(20)]
     assert dedupe.boilerplate_lines(pages) == {"menu line"}
+
+
+def test_hosts_without_a_sitemap_are_discovered_from_their_index_page(tmp_path, monkeypatch):
+    host = "catalog.utdallas.edu"
+    monkeypatch.setitem(sitecrawl.INDEX_SEEDS, host, [(f"https://{host}/2025/graduate/programs", r"^/2025/graduate/programs/[^#?]+$")])
+    index = ('<a href="/2025/graduate/programs/ecs/cs">CS</a><a href="/2025/graduate/programs/ecs/cs#top">again</a>'
+             '<a href="/2025/graduate/courses/cs">course</a><a href="/2025/graduate/programs/nsm/bio">Bio</a>')
+    r = {f"https://{host}/robots.txt": (404, "", {}),
+         f"https://{host}/2025/graduate/programs": (200, index, {}),
+         f"https://{host}/2025/graduate/programs/ecs/cs/": (200, html_page("CS MS", para("cs")), {}),
+         f"https://{host}/2025/graduate/programs/nsm/bio/": (200, html_page("Bio MS", para("bio")), {})}
+    stats, client = crawl_one(tmp_path, host, r)
+    assert stats["discovered"] == 2 and stats["kept"] == 2
+    assert not any("/courses/" in u for u, _ in client.requests)
+
+
+BURSAR_FOOTER = """<html><body><main><h1>Bursar</h1><p>x</p></main><footer>
+<p>The Bursar Office is not open for in person transactions.</p>
+<p>Email:</p><p>bursar@utdallas.edu</p><p>Phone:</p><p>972-883-2612</p>
+<p>Mailing Address:</p><p>800 W. Campbell Rd., SP2 20</p><p>Richardson, TX 75080</p>
+<p>Hours:</p><p>9 a.m. - 5 p.m.</p><p>Monday - Friday</p>
+<a href="/privacy">Privacy Policy</a><span>\u00a9</span><span>The University of Texas at Dallas</span></footer></body></html>"""
+
+
+def test_footer_contact_block_is_extracted_and_labels_are_joined_to_values():
+    text = sitecrawl.extract_footer(BURSAR_FOOTER)
+    assert "Email: bursar@utdallas.edu" in text and "Phone: 972-883-2612" in text and "Hours: 9 a.m." in text
+    assert "Privacy Policy" not in text and "The University of Texas at Dallas" not in text
+
+
+def test_a_footer_without_contact_details_gives_nothing():
+    assert sitecrawl.extract_footer("<html><body><footer><a>Home</a><a>About</a><a>Apply</a></footer></body></html>") == ""
+
+
+def test_footer_blocks_join_the_home_page_or_stand_alone(tmp_path):
+    write_site(tmp_path, "bursar.utdallas.edu", {"": para("home", 100)})   # home page: https://bursar.utdallas.edu//
+    (tmp_path / "footers.json").write_text(json.dumps({
+        "bursar.utdallas.edu": {"url": "https://bursar.utdallas.edu/", "text": "Email: bursar@utdallas.edu\nPhone: 972-883-2612", "fetched_at": "x"},
+        "police.utdallas.edu": {"url": "https://police.utdallas.edu/", "text": "Emergency: 972-883-2222\nPhone: 972-883-2893\nAddress: 800 W. Campbell Rd. Richardson TX 75080\nOpen 24 hours", "fetched_at": "x"},
+    }))
+    kept, _dropped = sitecrawl.finalize(tmp_path)
+    by_host = {p.host: p for p in kept}
+    assert "Contact information" in by_host["bursar.utdallas.edu"].text and "bursar@utdallas.edu" in by_host["bursar.utdallas.edu"].text
+    assert by_host["police.utdallas.edu"].text.startswith("Contact information for police.utdallas.edu")

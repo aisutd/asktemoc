@@ -52,8 +52,12 @@ HOSTS = [
     "counseling.utdallas.edu", "police.utdallas.edu", "oit.utdallas.edu", "library.utdallas.edu",
     "conduct.utdallas.edu", "urec.utdallas.edu", "uteach.utdallas.edu", "teach.utdallas.edu",
     "engineering.utdallas.edu", "nsm.utdallas.edu", "bbs.utdallas.edu", "epps.utdallas.edu",
-    "jsom.utdallas.edu", "ah.utdallas.edu",
+    "jsom.utdallas.edu", "ah.utdallas.edu", "catalog.utdallas.edu",
 ]
+# Hosts without a sitemap: pages are the links on an index page whose path matches the pattern.
+INDEX_SEEDS = {
+    "catalog.utdallas.edu": [("https://catalog.utdallas.edu/2025/graduate/programs", r"^/2025/graduate/programs/[^#?]+$")],
+}
 APEX_CAP_FACTOR = 2        # the main site is far larger than the department sites
 
 SKIP_EXT = {
@@ -246,8 +250,33 @@ def parse_sitemap(xml_text: str) -> tuple[list[str], list[tuple[str, Optional[st
     return kids, pages
 
 
+async def discover_from_index(client, host: Host) -> list[tuple[str, Optional[str]]]:
+    found: dict[str, tuple[str, Optional[str]]] = {}
+    for index_url, pattern in INDEX_SEEDS[host.name]:
+        if host.stopped or not host.allowed(index_url):
+            continue
+        await host.wait()
+        try:
+            r = await client.get(index_url)
+        except Exception:
+            host.note(None)
+            continue
+        host.note(r.status_code)
+        if r.status_code != 200:
+            continue
+        for href in re.findall(r"""href=["']([^"']+)["']""", r.text):
+            absolute = urljoin(index_url, href)
+            if re.match(pattern, urlsplit(absolute).path):
+                c = canonicalize(absolute)
+                if c:
+                    found.setdefault(dedupe.dedupe_key(c), (c, None))
+    return sorted(found.values(), key=lambda t: priority_of(t[0]))
+
+
 async def discover(client, host: Host) -> list[tuple[str, Optional[str]]]:
-    """Page URLs for a host from its sitemap(s), deduplicated by canonical URL."""
+    """Page URLs for a host from its sitemap(s) or index page, deduplicated by canonical URL."""
+    if host.name in INDEX_SEEDS:
+        return await discover_from_index(client, host)
     queue = list(host.sitemaps) or [f"https://{host.name}/wp-sitemap.xml"]
     seen_maps, found = set(), {}
     while queue and not host.stopped:
@@ -338,6 +367,52 @@ def extract(html: str, url: str) -> tuple[str, str, Optional[str], bool]:
     canonical = urljoin(url, m.group(1)) if m else None
     noindex = bool(re.search(r"""<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex""", html, re.I))
     return title.strip(), body.strip(), canonical, noindex
+
+
+CONTACT_SIGNAL = re.compile(r"@|\d{3}[-.\s)]+\d{3,4}[-.\s]\d{4}|\ba\.m\.|\bp\.m\.|\bMonday|Richardson|\bRoom\b|\bSuite\b", re.I)
+LEGAL_LINE = re.compile(r"(?i)privacy policy|©|copyright.*|the university of texas at dallas|terms of use|accessibility|site policies|.*all rights reserved.*")
+
+
+def extract_footer(html: str) -> str:
+    """The contact block in a page footer (email, phone, address, hours). The body extractor treats the footer as
+    boilerplate, but it is the answer to 'what is the Bursar's email / office hours'."""
+    from bs4 import BeautifulSoup
+
+    best = ""
+    for f in BeautifulSoup(html, "html.parser").find_all("footer"):
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in f.get_text("\n").splitlines()]
+        merged: list[str] = []
+        for ln in (x for x in lines if x):
+            if merged and merged[-1].endswith(":"):
+                merged[-1] = f"{merged[-1]} {ln}"          # "Email:" + "bursar@utdallas.edu"
+            else:
+                merged.append(ln)
+        keep = [ln for ln in merged if not LEGAL_LINE.fullmatch(ln)]
+        if sum(len(x.split()) for x in keep) > 120:           # a footer full of links: keep only the contact lines
+            keep = [ln for ln in keep if CONTACT_SIGNAL.search(ln)]
+        text = "\n".join(keep)
+        if CONTACT_SIGNAL.search(text) and len(text.split()) > len(best.split()):
+            best = text
+    return best
+
+
+async def harvest_footers(client, out: Path, hosts: list[str]) -> dict:
+    """One request per host for its home page, read for the footer contact block. Run after the main crawl."""
+    found: dict[str, dict] = {}
+    for name in hosts:
+        host = await load_host(client, name)
+        url = f"https://{name}/"
+        if not host.ok or not host.allowed(url):
+            continue
+        res = await fetch(client, host, url)
+        if res.html:
+            text = extract_footer(res.html)
+            if text:
+                found[name] = {"url": res.final_url, "text": text, "fetched_at": datetime.now(timezone.utc).isoformat()}
+        logger.info("%s: footer %s", name, f"{len(found[name]['text'].split())} words" if name in found else "none")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "footers.json").write_text(json.dumps(found, indent=2, ensure_ascii=False), encoding="utf-8")
+    return found
 
 
 # --- manifest and pages ----------------------------------------------------------
@@ -516,6 +591,25 @@ def finalize(out: Path) -> tuple[list[Page], list[dict]]:
             pages.append(Page(r["url"], r["canonical"], host, r.get("title", ""), text, text_hash(text), word_count(text),
                               r.get("lastmod"), r.get("fetched_at", ""), r["file"]))
 
+    # contact blocks from site footers: onto the home page, or a small page of their own
+    footers_file = out / "footers.json"
+    if footers_file.exists():
+        by_key = {dedupe.dedupe_key(p.canonical): p for p in pages}
+        for host, f in json.loads(footers_file.read_text(encoding="utf-8")).items():
+            text = (f.get("text") or "").strip()
+            if not text:
+                continue
+            root = f"https://{host}/"
+            block = f"## Contact information\n{text}"
+            home = by_key.get(dedupe.dedupe_key(root))
+            if home:
+                home.text = f"{home.text}\n\n{block}"
+                home.hash, home.words = text_hash(home.text), word_count(home.text)
+            elif word_count(text) >= 8:
+                body = f"Contact information for {host}\n\n{block}"
+                pages.append(Page(root, root, host, f"Contact information for {host}", body, text_hash(body), word_count(body),
+                                  None, f.get("fetched_at", ""), "footers.json"))
+
     # same canonical page reached from two requested URLs
     keep: dict[str, Page] = {}
     for pg in sorted(pages, key=lambda p: (len(urlsplit(p.canonical).path), p.canonical)):
@@ -579,6 +673,9 @@ def main() -> None:
     c.add_argument("--hosts", help="comma-separated hosts (default: the built-in list)")
     c.add_argument("--max-pages", type=int, default=350, help="fetches per host in this run")
     c.add_argument("--until", help="stop fetching at this time (ISO 8601 with offset)")
+    f = sub.add_parser("footers", help="read each site's footer contact block (one request per host); run after the crawl")
+    f.add_argument("--out", required=True)
+    f.add_argument("--hosts", help="comma-separated hosts (default: the hosts in the manifest)")
     r = sub.add_parser("report")
     r.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -591,6 +688,17 @@ def main() -> None:
             until = until.astimezone()
         asyncio.run(crawl(out, hosts, max_pages=args.max_pages, until=until))
         print(report(out))
+    elif args.cmd == "footers":
+        import httpx
+
+        hosts = args.hosts.split(",") if args.hosts else sorted({r["host"] for r in load_manifest(out).values()})
+
+        async def run_footers():
+            async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=30) as client:
+                return await harvest_footers(client, out, hosts)
+
+        found = asyncio.run(run_footers())
+        print(f"footer contact blocks found for {len(found)} of {len(hosts)} hosts")
     else:
         print(report(out))
 
