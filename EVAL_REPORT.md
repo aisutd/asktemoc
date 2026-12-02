@@ -11,6 +11,10 @@ Other sections (corpus, retrieval) are for their owners to add.
 - All 6 out-of-corpus questions are declined.
 - **Known serious error:** asked how many hours the BS in Computer Science needs, the app answers 120.
   The catalog says 124.
+- **Corpus changed after these measurements.** The numbers below are on 202 documents / 874 chunks. On
+  1,901 documents / 5,922 chunks (2026-12-02) the prompt ranking holds (`revised` leads on citations and
+  faithfulness), but k=3 now loses answers and k=8 edges out k=5. Four of the six out-of-corpus questions
+  became answerable because the corpus grew. See `backend/evaluation/results/corpus2_comparison.md`.
 - **Not tested on the deployed system.**
 
 ### How it was measured
