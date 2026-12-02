@@ -42,7 +42,7 @@ Associate Professors: Fabiano Da Silveira Rodrigues, Yuri Gartstein, Lindsay J. 
 
 Assistant Professors: Zihao Ou, Aaron Smith, Ivan Vasko, Qingyu Zhu
 
-Professors Emeriti: Austin J. Cunningham, Robert Glosser, Walter Heikkila, Joseph M. Izen, Myron B. Salamon, Brian A. Tinsley
+Professors Emeriti: Austin J. Cunningham, Robert Glosser, Joseph M. Izen, Myron B. Salamon, Brian A. Tinsley
 
 Research Professor: Roderick A. Heelis
 
@@ -240,7 +240,7 @@ Associate Professors: Fabiano Da Silveira Rodrigues, Yuri Gartstein, Lindsay J. 
 
 Assistant Professors: Zihao Ou, Aaron Smith, Ivan Vasko, Qingyu Zhu
 
-Professors Emeriti: Austin J. Cunningham, Robert Glosser, Walter Heikkila, Joseph M. Izen, Myron B. Salamon, Brian A. Tinsley
+Professors Emeriti: Austin J. Cunningham, Robert Glosser, Joseph M. Izen, Myron B. Salamon, Brian A. Tinsley
 
 Research Professor: Roderick A. Heelis
 

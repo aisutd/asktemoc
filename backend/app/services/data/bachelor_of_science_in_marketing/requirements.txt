@@ -17,7 +17,7 @@ Professors: Ashiq Ali, Sanjay Jain, Dmitri Kuksov, Nanda Kumar, Seung-Hyun Lee, 
 
 Associate Professors: Harpreet Singh, Zhe (James) Zhang
 
-Assistant Professors: Khai Chiong, Joonhwi Joo, Tongil Kim, Xinyao Kong, Samir Mamadehussene, Radha Mookerjee, Shervin Tehrani, Wensi Zhang
+Assistant Professors: Khai Chiong, Joonhwi Joo, Tongil Kim, Samir Mamadehussene, Radha Mookerjee, Shervin Tehrani, Wensi Zhang
 
 Clinical Professors: Abhijit Biswas, Howard Dover, William Hefley, Sonia Leach, Daniel Rajaratnam, Kannan Ramanathan, Mark Thouin, Fang Wu
 

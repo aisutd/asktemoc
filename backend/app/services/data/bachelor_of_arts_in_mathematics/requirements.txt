@@ -38,11 +38,11 @@ All majors are strongly urged to meet with assigned departmental advisors every 
 
 Faculty
 
-Professors: Swati Biswas, Min Chen, Pankaj Choudhary, Baris Coskunuzer, Mieczyslaw Dabkowski, Vladimir Dragovic, Sam Efromovich, Yulia Gel, Wieslaw Krawcewicz, Susan Minkoff, L. Felipe Pereira, Dmitry Rachinskiy, Viswanath Ramakrishna, Janos Turi
+Professors: Swati Biswas, Min Chen, Pankaj Choudhary, Baris Coskunuzer, Mieczyslaw Dabkowski, Vladimir Dragovic, Sam Efromovich, Wieslaw Krawcewicz, Susan Minkoff, L. Felipe Pereira, Dmitry Rachinskiy, Viswanath Ramakrishna, Janos Turi
 
 Associate Professors: Maxim Arnold, Yan Cao, Liang Hong, Oleg Makarenkov, Tomoki Ohsawa, Anh Tran
 
-Assistant Professors: Carlos Arreche, Noirrit Chandra, Ronan Conlon, Rizwanur Khan, Qiwei Li, Stephen McKeown, Chuan-Fa Tang, Jiayi Wang, Nathan Williams, Nan Wu, Yunan Wu
+Assistant Professors: Carlos Arreche, Noirrit Chandra, Ronan Conlon, Rizwanur Khan, Qiwei Li, Stephen McKeown, Chuan-Fa Tang, Jiayi Wang, Nathan Williams, Nan Wu
 
 Professors Emeriti: Larry Ammann, Ali Hooshyar, Patrick Odell, John Van Ness
 
@@ -206,11 +206,11 @@ All majors with specialization in either Mathematics, Statistics, or Applied Mat
 
 Faculty
 
-Professors: Swati Biswas, Min Chen, Pankaj Choudhary, Baris Coskunuzer, Mieczyslaw Dabkowski, Vladimir Dragovic, Sam Efromovich, Yulia Gel, Wieslaw Krawcewicz, Susan Minkoff, L. Felipe Pereira, Dmitry Rachinskiy, Viswanath Ramakrishna, Janos Turi
+Professors: Swati Biswas, Min Chen, Pankaj Choudhary, Baris Coskunuzer, Mieczyslaw Dabkowski, Vladimir Dragovic, Sam Efromovich, Wieslaw Krawcewicz, Susan Minkoff, L. Felipe Pereira, Dmitry Rachinskiy, Viswanath Ramakrishna, Janos Turi
 
 Associate Professors: Maxim Arnold, Yan Cao, Liang Hong, Oleg Makarenkov, Tomoki Ohsawa, Anh Tran
 
-Assistant Professors: Carlos Arreche, Noirrit Chandra, Ronan Conlon, Rizwanur Khan, Qiwei Li, Stephen McKeown, Chuan-Fa Tang, Jiayi Wang, Nathan Williams, Nan Wu, Yunan Wu
+Assistant Professors: Carlos Arreche, Noirrit Chandra, Ronan Conlon, Rizwanur Khan, Qiwei Li, Stephen McKeown, Chuan-Fa Tang, Jiayi Wang, Nathan Williams, Nan Wu
 
 Professors Emeriti: Larry Ammann, Ali Hooshyar, Patrick Odell, John Van Ness
 
