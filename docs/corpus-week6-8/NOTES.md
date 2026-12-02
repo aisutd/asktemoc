@@ -7,7 +7,10 @@
   dropped before ingest, 2 refused at ingest.
 - Weekly re-scrape job (hash-based change detection, guards on large changes), git-vs-Neon export and check scripts.
 - Quality gates and reports (this folder), 48 verified questions about crawled pages (`backend/eval/web_questions.json`).
-- Merged to main: PRs 25, 18, 27, 24. Not merged: PR 26 (EVAL_REPORT corpus section, targets `feat/generation-hardening`).
+- Merged to main: PRs 25, 18, 27, 24, 29 (degree split, see [degree_split.md](degree_split.md)) and 26 (EVAL_REPORT corpus
+  section, together with the retrieval section).
+- 2026-12-02: nine catalog pages that held two degrees were split into one document per degree; Neon now holds 1,909
+  live documents.
 
 ## Problems found
 - Deployed API cannot answer: the build embeds queries at 3072 dimensions and Neon holds 1536. Fix: set

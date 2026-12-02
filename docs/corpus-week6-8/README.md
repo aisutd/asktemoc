@@ -27,6 +27,7 @@ behind it. Reports are copies of runs; the scripts that produce them are in `bac
 | `reports/eval_facts_final.md` | each eval question's target documents and facts, in the database and on the live page |
 | `reports/corpus_qa_final.md` | 10 random chunks against their source pages (seed 20261201) |
 | `reports/web_recall_final.md` | 48 questions about crawled pages: is the right page retrieved |
+| [`degree_split.md`](degree_split.md) | 2026-12-02: pages that held two degrees, split into one document each (1,909 documents after) |
 
 ## Re-running everything (from `backend/`, after any ingest)
 
