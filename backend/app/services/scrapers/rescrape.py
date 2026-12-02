@@ -22,6 +22,7 @@ import argparse
 import asyncio
 import hashlib
 import logging
+import os
 import re
 import sys
 import tempfile
@@ -68,12 +69,17 @@ GONE_STATUSES = (404, 410)
 MAX_CHANGED_FRACTION = 0.30     # of existing pages; above this the run aborts without writing
 MAX_FAILED_FRACTION = 0.30      # of all pages; above this the run aborts without writing
 GUARD_MIN_PAGES = 10            # guards only apply once a run has at least this many pages
-CHUNK_SIZE = 512
-CHUNK_OVERLAP = 64
+CHUNK_SIZE = int(os.environ.get("CHUNK_SIZE", "512"))      # tokens; the team is evaluating 768/96
+CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "64"))
 EMBED_BATCH = 100
 DB_RETRIES = 3                  # attempts per page when the database connection drops
 DB_RETRY_BACKOFF = 2.0          # seconds, doubled each attempt
-EMBED_DIMS = 1536
+MODEL_DIMS = {"text-embedding-3-small": 1536, "text-embedding-3-large": 3072, "text-embedding-ada-002": 1536}
+
+
+def embed_dims() -> int:
+    """Vector size the configured embedding model returns (EMBED_DIMS overrides it)."""
+    return int(os.environ.get("EMBED_DIMS", "0")) or MODEL_DIMS.get(_embedding_model(), 1536)
 PRICE_PER_M_TOKENS = 0.02       # USD, text-embedding-3-small
 
 _enc = tiktoken.get_encoding("cl100k_base")
@@ -123,6 +129,7 @@ class Item:
     words: int = 0
     outcome: str = ""               # new | changed | unchanged | failed | duplicate
     detail: str = ""
+    extra: dict = field(default_factory=dict)   # extra document metadata (site pages: host, title, crawl time)
 
 
 @dataclass
@@ -468,12 +475,12 @@ def upsert_document(db: Session, ctx: Context, item: Item, run: RunSummary, embe
 
     vectors = embed([c[2] for c in new_chunks]) if new_chunks else []
     for v in vectors:
-        if len(v) != EMBED_DIMS:
-            raise ValueError(f"embedding has {len(v)} dimensions, expected {EMBED_DIMS}")
+        if len(v) != embed_dims():
+            raise ValueError(f"embedding has {len(v)} dimensions, expected {embed_dims()}")
 
     model = _embedding_model()
 
-    meta = {"program": unit.folder, "file": unit.file, "content_hash": item.hash, "url": unit.url}
+    meta = {"program": unit.folder, "file": unit.file, "content_hash": item.hash, "url": unit.url, **item.extra}
     if unit.kind == "derived":
         meta["derived_from"] = unit.url
     if existing is not None:
@@ -589,15 +596,35 @@ async def run(
 ) -> RunSummary:
     if not dry_run and not scrape_log.table_exists(db):
         raise RuntimeError("scrape_log table is missing; apply migration 003_scrape_log.sql first")
-    summary = RunSummary(run_id=str(uuid.uuid4()), dry_run=dry_run)
     items = await collect(fetcher, limit=limit, only=only)
+    return run_items(db, items, embed=embed, dry_run=dry_run, force=force, check_catalog=(only is None and limit is None), only=only, limit=limit)
+
+
+def run_items(
+    db: Session,
+    items: list[Item],
+    *,
+    embed: Callable = embed_texts,
+    dry_run: bool = False,
+    force: bool = False,
+    check_catalog: bool = False,
+    only: Optional[str] = None,
+    limit: Optional[int] = None,
+) -> RunSummary:
+    """Compare items with what is stored and apply the differences. The same path serves the catalog
+    re-scrape and the crawled site pages, so both get the same hashing, duplicate checks, logging and guards."""
+    if not dry_run and not scrape_log.table_exists(db):
+        raise RuntimeError("scrape_log table is missing; apply migration 003_scrape_log.sql first")
+    summary = RunSummary(run_id=str(uuid.uuid4()), dry_run=dry_run)
     ctx = load_context(db)
     for item in items:
         classify(ctx, item)
     summary.items = items
     summary.counts = Counter(i.outcome for i in items)
 
-    reason = None if force else (check_catalog_available(items, only, limit) or check_guards(items))
+    reason = None
+    if not force:
+        reason = (check_catalog_available(items, only, limit) if check_catalog else None) or check_guards(items)
     if reason:
         summary.aborted, summary.reason = True, reason
         if not dry_run:
@@ -611,6 +638,22 @@ async def run(
         apply_with_retry(db, ctx, item, summary, embed)
     summary.counts = Counter(i.outcome for i in items)
     return summary
+
+
+def site_items(pages) -> list[Item]:
+    """Turn finalized crawl pages (sitecrawl.finalize) into items. Documents are keyed site/<host>/<slug>."""
+    from .sitecrawl import slug_of
+
+    items = []
+    for pg in pages:
+        slug = slug_of(pg.canonical)
+        key = f"site/{pg.host}/{slug}.md"
+        unit = Unit(key, f"site/{pg.host}/{slug}", pg.canonical, "site", slug, "site")
+        items.append(Item(
+            unit, status=200, text=pg.text, hash=pg.hash, words=pg.words,
+            extra={"kind": "site", "host": pg.host, "page_title": pg.title, "lastmod": pg.lastmod, "crawled_at": pg.fetched_at},
+        ))
+    return items
 
 
 def save_raw(items: list[Item], catalog_dir: Optional[Path], web_dir: Optional[Path], *, dry_run: bool = False) -> int:
@@ -688,6 +731,17 @@ async def _main(args) -> int:
         if args.status:
             print_status(db)
             return 0
+        if args.site_dir:
+            from .sitecrawl import finalize
+
+            pages, dropped = finalize(Path(args.site_dir))
+            if args.site_hosts:
+                wanted = set(args.site_hosts.split(","))
+                pages = [p for p in pages if p.host in wanted]
+            print(f"{len(pages)} crawled pages to ingest ({len(dropped)} dropped by the duplicate and quality checks)")
+            summary = run_items(db, site_items(pages), dry_run=args.dry_run, force=args.force, only=args.only)
+            print(format_summary(summary))
+            return 2 if summary.aborted else 0
         async with LiveFetcher() as fetcher:
             summary = await run(db, fetcher, dry_run=args.dry_run, force=args.force, limit=args.limit, only=args.only)
         print(format_summary(summary))
@@ -711,6 +765,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, help="only the first N catalog programs")
     ap.add_argument("--only", help="only pages whose key contains this text")
     ap.add_argument("--status", action="store_true", help="show the last run and exit")
+    ap.add_argument("--site-dir", help="ingest the pages crawled by sitecrawl into this output folder (instead of re-scraping the catalog)")
+    ap.add_argument("--site-hosts", help="with --site-dir: only these hosts, comma-separated")
     ap.add_argument("--save-dir", help="also write the fetched catalog pages to this folder (app/services/data) so git matches Neon")
     ap.add_argument("--save-web-dir", help="also write the fetched web pages (markdown) to this folder")
     sys.exit(asyncio.run(_main(ap.parse_args())))

@@ -72,7 +72,7 @@ class Embedding(Base):
 
     id = Column(String, primary_key=True, index=True)
     chunk_id = Column(String, ForeignKey("chunks.id"), nullable=False, index=True)
-    vector = Column(Vector(1536), nullable=True)  # pgvector: text-embedding-3-small dimension
+    vector = Column(Vector(), nullable=True)  # size is set by the database column (1536 for small, 3072 for large)
     model = Column(String(100), nullable=True)  # Model used (e.g., "text-embedding-3-small")
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
