@@ -323,3 +323,45 @@ def test_retry_thin_fetches_pages_an_earlier_run_skipped(tmp_path):
     client = FakeClient(r)
     asyncio.run(sitecrawl.crawl_host(client, host, tmp_path, max_pages=10, until=None, manifest=manifest, retry_thin=True))
     assert sitecrawl.load_manifest(tmp_path)[f"https://{host}/a/"].get("file")
+
+
+def test_pages_from_an_older_extractor_are_fetched_again_and_raw_html_is_kept(tmp_path):
+    import gzip as _gz
+
+    host = "bursar.utdallas.edu"
+    r = routes_for(host, ["/contact/"])
+    page = html_page("Contact", para("x", 90)) + ""
+    r[f"https://{host}/contact/"] = (200, page, {})
+    crawl_one(tmp_path, host, r)
+    rec = sitecrawl.load_manifest(tmp_path)[f"https://{host}/contact/"]
+    assert rec["extractor"] == sitecrawl.EXTRACTOR_VERSION and rec.get("raw")
+    assert "<main>" in _gz.open(tmp_path / rec["raw"], "rt", encoding="utf-8").read()
+    mf = tmp_path / "manifest.jsonl"
+    mf.write_text("\n".join(json.dumps({**json.loads(x), "extractor": "old"}) for x in mf.read_text().splitlines()) + "\n")
+    _s, client = crawl_one(tmp_path, host, r)
+    assert f"https://{host}/contact/" in [u for u, _ in client.requests]          # recent, but the extractor is out of date
+
+
+def test_reextract_rebuilds_text_from_saved_html_without_requests(tmp_path):
+    host = "bursar.utdallas.edu"
+    r = routes_for(host, ["/contact/"])
+    r[f"https://{host}/contact/"] = (200, html_page("Contact", para("x", 90)), {})
+    crawl_one(tmp_path, host, r)
+    mf = tmp_path / "manifest.jsonl"
+    mf.write_text("\n".join(json.dumps({**json.loads(x), "extractor": "old"}) for x in mf.read_text().splitlines()) + "\n")
+    (tmp_path / "pages" / host / "contact.md").write_text("stale text", encoding="utf-8")
+    assert sitecrawl.reextract(tmp_path)["updated"] == 1
+    assert "x0 x1" in (tmp_path / "pages" / host / "contact.md").read_text(encoding="utf-8")
+    assert sitecrawl.load_manifest(tmp_path)[f"https://{host}/contact/"]["extractor"] == sitecrawl.EXTRACTOR_VERSION
+
+
+def test_extract_main_keeps_contact_cards_and_link_targets():
+    html = ("<html><body><nav>Menu Home</nav><main><h1>Contact Us</h1><div class='card'><h3>Jane Doe</h3>"
+            "<p>Director</p><a href='mailto:jane.doe@utdallas.edu'>Email Jane</a> <a href='tel:9728835555'>Call</a></div>"
+            "<table><tr><th>Office</th><th>Hours</th></tr><tr><td>Bursar</td><td>9-5</td></tr></table>"
+            "<ul><li>Item one</li><li>Item two</li></ul></main><footer>Footer text</footer></body></html>")
+    text = sitecrawl.extract_main(html)
+    assert "# Contact Us" in text and "### Jane Doe" in text
+    assert "jane.doe@utdallas.edu" in text and "9728835555" in text          # present only in link targets
+    assert "Office | Hours" in text and "Bursar | 9-5" in text and "- Item one" in text
+    assert "Menu Home" not in text and "Footer text" not in text

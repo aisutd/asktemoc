@@ -20,6 +20,7 @@ repeated site boilerplate removed, thin pages dropped, exact content hash, near-
 
 import argparse
 import asyncio
+import gzip
 import json
 import logging
 import os
@@ -353,16 +354,66 @@ async def fetch(client, host: Host, url: str, prev: Optional[dict] = None) -> Fe
     return Fetched(None, url, reason="rate limited")
 
 
+EXTRACTOR_VERSION = "main-v2"
+_DROP_TAGS = ["script", "style", "noscript", "nav", "header", "footer", "aside", "form", "iframe", "svg", "button", "select"]
+
+
+def extract_main(html: str) -> str:
+    """Everything inside the page's main region, kept structured: headings as '#', list items as '-', table rows
+    joined with ' | ', and the target of mailto:/tel: links written out when it is not already the link text.
+    More inclusive than trafilatura, which drops contact grids and cards; repeated menu lines are removed later."""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(html, "html.parser")
+    for t in soup(_DROP_TAGS):
+        t.decompose()
+    root = (soup.find("main") or soup.find(attrs={"role": "main"}) or soup.find("article")
+            or soup.find(id=re.compile(r"^(main|content|primary|page)", re.I)) or soup.body or soup)
+    for a in root.find_all("a", href=True):
+        href = a["href"].strip()
+        target = ""
+        if href.lower().startswith("mailto:"):
+            target = href[7:].split("?")[0]
+        elif href.lower().startswith("tel:"):
+            target = href[4:]
+        if target and target.lower() not in a.get_text(" ").lower().replace(" ", ""):
+            a.append(f" ({target})")
+    for level in range(1, 7):
+        for h in root.find_all(f"h{level}"):
+            h.insert_before("\n" + "#" * level + " ")
+            h.append("\n")
+    for li in root.find_all("li"):
+        li.insert_before("\n- ")
+    for tr in root.find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+        tr.replace_with("\n" + " | ".join(c for c in cells if c) + "\n")
+    for blk in root.find_all(["p", "div", "section", "br", "dt", "dd", "address", "blockquote"]):
+        blk.insert_after("\n")
+    text = root.get_text(" ")
+    lines = [re.sub(r"[ \t\u00a0]+", " ", ln).strip() for ln in text.splitlines()]
+    out, blank = [], 0
+    for ln in lines:
+        if ln:
+            out.append(ln)
+            blank = 0
+        elif blank == 0 and out:
+            out.append("")
+            blank = 1
+    return "\n".join(out).strip()
+
+
 def extract(html: str, url: str) -> tuple[str, str, Optional[str], bool]:
     """-> (title, body markdown, canonical link or None, noindex)"""
     import trafilatura
 
     meta = trafilatura.extract_metadata(html)
     title = (meta.title if meta and meta.title else "") or ""
-    body = trafilatura.extract(
-        html, url=url, output_format="markdown", include_tables=True, include_links=False,
-        include_images=False, include_comments=False, favor_recall=True,
-    ) or ""
+    body = extract_main(html)
+    if word_count(body) < 40:   # no usable main region: fall back to the general extractor
+        body = trafilatura.extract(
+            html, url=url, output_format="markdown", include_tables=True, include_links=False,
+            include_images=False, include_comments=False, favor_recall=True,
+        ) or body
     m = re.search(r"""<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']""", html, re.I) or re.search(
         r"""<link[^>]+href=["']([^"']+)["'][^>]*rel=["']canonical["']""", html, re.I)
     canonical = urljoin(url, m.group(1)) if m else None
@@ -484,7 +535,7 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
 
     async def handle(url: str, lastmod: Optional[str]) -> None:
         prev = manifest.get(url)
-        if fresh(prev, lastmod, retry_thin):
+        if fresh(prev, lastmod, retry_thin) and prev.get("extractor") == EXTRACTOR_VERSION:
             return
         if not host.allowed(url):
             skip("robots.txt")
@@ -497,7 +548,7 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
             append_manifest(out, kept)
             return
         rec = {"url": url, "final_url": res.final_url, "status": res.status, "fetched_at": datetime.now(timezone.utc).isoformat(),
-               "etag": res.etag, "last_modified": res.last_modified, "lastmod": lastmod, "host": name}
+               "etag": res.etag, "last_modified": res.last_modified, "lastmod": lastmod, "host": name, "extractor": EXTRACTOR_VERSION}
         if res.html is None:
             rec["skip"] = res.reason
             skip(res.reason.split(" (")[0])
@@ -513,6 +564,11 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
         canonical = canonicalize(canon_link) if canon_link else None
         canonical = canonical or final_c
         rec["canonical"] = canonical
+        raw_path = out / "raw" / name / f"{slug_of(final_c)}.html.gz"   # kept so the extractor can change without new requests
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(raw_path, "wt", encoding="utf-8") as fh:
+            fh.write(res.html)
+        rec["raw"] = str(raw_path.relative_to(out))
         if noindex:
             rec["skip"] = "noindex"
         elif owner.get(dedupe.dedupe_key(canonical), url) != url:
@@ -656,6 +712,38 @@ def finalize(out: Path) -> tuple[list[Page], list[dict]]:
     return final, dropped
 
 
+def reextract(out: Path) -> dict:
+    """Rebuild page text from the saved raw HTML with the current extractor. No network."""
+    manifest = load_manifest(out)
+    done = {"updated": 0, "skipped": 0, "no_raw": 0}
+    for url, rec in list(manifest.items()):
+        if rec.get("extractor") == EXTRACTOR_VERSION or not rec.get("canonical"):
+            continue
+        if not rec.get("raw") or not (out / rec["raw"]).exists():
+            done["no_raw"] += 1
+            continue
+        with gzip.open(out / rec["raw"], "rt", encoding="utf-8") as fh:
+            html = fh.read()
+        title, body, _canon, noindex = extract(html, rec["final_url"])
+        new = {k: v for k, v in rec.items() if k not in ("skip", "file", "title", "words")}
+        new.update({"extractor": EXTRACTOR_VERSION, "fetched_at": rec["fetched_at"]})
+        if noindex:
+            new["skip"] = "noindex"
+        elif too_thin(body):
+            new["skip"] = f"thin ({word_count(body)} words)"
+        if new.get("skip"):
+            done["skipped"] += 1
+        else:
+            text = f"{title}\n\n{body}" if title else body
+            fname = f"{slug_of(rec['canonical'])}.md"
+            (out / "pages" / rec["host"]).mkdir(parents=True, exist_ok=True)
+            (out / "pages" / rec["host"] / fname).write_text(text, encoding="utf-8")
+            new.update({"title": title, "words": word_count(text), "file": f"pages/{rec['host']}/{fname}"})
+            done["updated"] += 1
+        append_manifest(out, new)
+    return done
+
+
 def report(out: Path) -> str:
     pages, dropped = finalize(out)
     manifest = load_manifest(out)
@@ -689,6 +777,8 @@ def main() -> None:
     f = sub.add_parser("footers", help="read each site's footer contact block (one request per host); run after the crawl")
     f.add_argument("--out", required=True)
     f.add_argument("--hosts", help="comma-separated hosts (default: the hosts in the manifest)")
+    x = sub.add_parser("reextract", help="rebuild page text from the saved raw HTML (no requests)")
+    x.add_argument("--out", required=True)
     r = sub.add_parser("report")
     r.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -701,6 +791,8 @@ def main() -> None:
             until = until.astimezone()
         asyncio.run(crawl(out, hosts, max_pages=args.max_pages, until=until, retry_thin=args.retry_thin))
         print(report(out))
+    elif args.cmd == "reextract":
+        print(reextract(out))
     elif args.cmd == "footers":
         import httpx
 
