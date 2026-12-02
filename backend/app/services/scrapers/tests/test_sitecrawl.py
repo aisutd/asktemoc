@@ -297,3 +297,29 @@ def test_footer_blocks_join_the_home_page_or_stand_alone(tmp_path):
     by_host = {p.host: p for p in kept}
     assert "Contact information" in by_host["bursar.utdallas.edu"].text and "bursar@utdallas.edu" in by_host["bursar.utdallas.edu"].text
     assert by_host["police.utdallas.edu"].text.startswith("Contact information for police.utdallas.edu")
+
+
+def test_a_short_page_with_contact_details_is_kept_but_a_short_page_without_them_is_not(tmp_path):
+    host = "oit.utdallas.edu"
+    r = routes_for(host, ["/hours/", "/stub/"])
+    r[f"https://{host}/hours/"] = (200, html_page("Service Desk Hours", "The Service Desk is open Monday through Friday from 8 a.m. to 6 p.m. Call 972-883-2911."), {})
+    r[f"https://{host}/stub/"] = (200, html_page("Stub", "Welcome to our little page about nothing in particular at all today."), {})
+    stats, _client = crawl_one(tmp_path, host, r)
+    manifest = sitecrawl.load_manifest(tmp_path)
+    assert manifest[f"https://{host}/hours/"].get("file")
+    assert manifest[f"https://{host}/stub/"].get("skip", "").startswith("thin")
+
+
+def test_retry_thin_fetches_pages_an_earlier_run_skipped(tmp_path):
+    host = "oit.utdallas.edu"
+    r = routes_for(host, ["/a/"])
+    r[f"https://{host}/a/"] = (200, html_page("A", "tiny"), {})
+    crawl_one(tmp_path, host, r)
+    assert sitecrawl.load_manifest(tmp_path)[f"https://{host}/a/"].get("skip", "").startswith("thin")
+    r[f"https://{host}/a/"] = (200, html_page("A", para("now", 90)), {})
+    _s, client = crawl_one(tmp_path, host, r)
+    assert f"https://{host}/a/" not in [u for u, _ in client.requests]          # recent, so left alone
+    manifest = sitecrawl.load_manifest(tmp_path)
+    client = FakeClient(r)
+    asyncio.run(sitecrawl.crawl_host(client, host, tmp_path, max_pages=10, until=None, manifest=manifest, retry_thin=True))
+    assert sitecrawl.load_manifest(tmp_path)[f"https://{host}/a/"].get("file")

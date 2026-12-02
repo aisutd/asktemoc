@@ -42,6 +42,7 @@ USER_AGENT = "AskTemocBot/1.0 (+https://github.com/aisutd/asktemoc; UT Dallas st
 DEFAULT_DELAY = 10.0        # seconds, for hosts whose robots.txt names no Crawl-delay
 MAX_BYTES = 3_000_000
 MIN_WORDS = 60
+MIN_WORDS_CONTACT = 15      # a short page is still kept when it carries contact details (hours, phone, email)
 CIRCUIT_LIMIT = 5           # consecutive 403/429/5xx/timeouts before a host is dropped
 REFETCH_AFTER_DAYS = 7
 
@@ -370,7 +371,10 @@ def extract(html: str, url: str) -> tuple[str, str, Optional[str], bool]:
 
 
 CONTACT_SIGNAL = re.compile(r"@|\d{3}[-.\s)]+\d{3,4}[-.\s]\d{4}|\ba\.m\.|\bp\.m\.|\bMonday|Richardson|\bRoom\b|\bSuite\b", re.I)
-LEGAL_LINE = re.compile(r"(?i)privacy policy|©|copyright.*|the university of texas at dallas|terms of use|accessibility|site policies|.*all rights reserved.*")
+LEGAL_LINE = re.compile(
+    r"(?i)privacy policy|©|copyright.*|the university of texas at dallas|terms of use|accessibility|site policies|"
+    r".*all rights reserved.*|facebook|instagram|twitter|x|threads|linkedin|youtube|tiktok|events|news|home|menu|contact us"
+)
 
 
 def extract_footer(html: str) -> str:
@@ -398,7 +402,8 @@ def extract_footer(html: str) -> str:
 
 async def harvest_footers(client, out: Path, hosts: list[str]) -> dict:
     """One request per host for its home page, read for the footer contact block. Run after the main crawl."""
-    found: dict[str, dict] = {}
+    footers_file = out / "footers.json"
+    found: dict[str, dict] = json.loads(footers_file.read_text(encoding="utf-8")) if footers_file.exists() else {}
     for name in hosts:
         host = await load_host(client, name)
         url = f"https://{name}/"
@@ -411,7 +416,7 @@ async def harvest_footers(client, out: Path, hosts: list[str]) -> dict:
                 found[name] = {"url": res.final_url, "text": text, "fetched_at": datetime.now(timezone.utc).isoformat()}
         logger.info("%s: footer %s", name, f"{len(found[name]['text'].split())} words" if name in found else "none")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "footers.json").write_text(json.dumps(found, indent=2, ensure_ascii=False), encoding="utf-8")
+    footers_file.write_text(json.dumps(found, indent=2, ensure_ascii=False), encoding="utf-8")
     return found
 
 
@@ -435,9 +440,16 @@ def append_manifest(out: Path, rec: dict) -> None:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def fresh(rec: Optional[dict], lastmod: Optional[str]) -> bool:
+def too_thin(text: str) -> bool:
+    n = word_count(text)
+    return n < MIN_WORDS and not (n >= MIN_WORDS_CONTACT and CONTACT_SIGNAL.search(text))
+
+
+def fresh(rec: Optional[dict], lastmod: Optional[str], retry_thin: bool = False) -> bool:
     """True when a page fetched recently does not need fetching again."""
     if not rec or not rec.get("fetched_at"):
+        return False
+    if retry_thin and (rec.get("skip") or "").startswith("thin"):
         return False
     fetched = datetime.fromisoformat(rec["fetched_at"])
     if datetime.now(timezone.utc) - fetched > timedelta(days=REFETCH_AFTER_DAYS):
@@ -454,7 +466,7 @@ def fresh(rec: Optional[dict], lastmod: Optional[str]) -> bool:
     return True
 
 
-async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Optional[datetime], manifest: dict) -> dict:
+async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Optional[datetime], manifest: dict, retry_thin: bool = False) -> dict:
     stats = {"host": name, "fetched": 0, "kept": 0, "skipped": {}, "stopped": "", "discovered": 0}
 
     def skip(reason: str) -> None:
@@ -472,7 +484,7 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
 
     async def handle(url: str, lastmod: Optional[str]) -> None:
         prev = manifest.get(url)
-        if fresh(prev, lastmod):
+        if fresh(prev, lastmod, retry_thin):
             return
         if not host.allowed(url):
             skip("robots.txt")
@@ -505,7 +517,7 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
             rec["skip"] = "noindex"
         elif owner.get(dedupe.dedupe_key(canonical), url) != url:
             rec["skip"] = "duplicate url"
-        elif word_count(body) < MIN_WORDS:
+        elif too_thin(body):
             rec["skip"] = f"thin ({word_count(body)} words)"
         if rec.get("skip"):
             skip(rec["skip"].split(" (")[0])
@@ -539,14 +551,14 @@ async def crawl_host(client, name: str, out: Path, *, max_pages: int, until: Opt
     return stats
 
 
-async def crawl(out: Path, hosts: list[str], *, max_pages: int, until: Optional[datetime]) -> list[dict]:
+async def crawl(out: Path, hosts: list[str], *, max_pages: int, until: Optional[datetime], retry_thin: bool = False) -> list[dict]:
     import httpx
 
     manifest = load_manifest(out)
     limits = httpx.Limits(max_connections=40, max_keepalive_connections=20)
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=30, limits=limits) as client:
         results = await asyncio.gather(*[
-            crawl_host(client, h, out, max_pages=max_pages * (APEX_CAP_FACTOR if h == "utdallas.edu" else 1), until=until, manifest=manifest) for h in hosts
+            crawl_host(client, h, out, max_pages=max_pages * (APEX_CAP_FACTOR if h == "utdallas.edu" else 1), until=until, manifest=manifest, retry_thin=retry_thin) for h in hosts
         ], return_exceptions=True)
         results = [r if isinstance(r, dict) else {"host": h, "stopped": f"crashed: {type(r).__name__}: {r}"} for h, r in zip(hosts, results)]
     (out / "crawl_summary.json").write_text(json.dumps(results, indent=2))
@@ -585,7 +597,7 @@ def finalize(out: Path) -> tuple[list[Page], list[dict]]:
         boiler = dedupe.boilerplate_lines(texts.values())
         for r in rs:
             text = dedupe.strip_lines(texts[r["url"]], boiler)
-            if word_count(text) < MIN_WORDS:
+            if too_thin(text):
                 dropped.append({"url": r["url"], "reason": f"thin after removing site boilerplate ({word_count(text)} words)"})
                 continue
             pages.append(Page(r["url"], r["canonical"], host, r.get("title", ""), text, text_hash(text), word_count(text),
@@ -673,6 +685,7 @@ def main() -> None:
     c.add_argument("--hosts", help="comma-separated hosts (default: the built-in list)")
     c.add_argument("--max-pages", type=int, default=350, help="fetches per host in this run")
     c.add_argument("--until", help="stop fetching at this time (ISO 8601 with offset)")
+    c.add_argument("--retry-thin", action="store_true", help="fetch again the pages an earlier run skipped as too short")
     f = sub.add_parser("footers", help="read each site's footer contact block (one request per host); run after the crawl")
     f.add_argument("--out", required=True)
     f.add_argument("--hosts", help="comma-separated hosts (default: the hosts in the manifest)")
@@ -686,7 +699,7 @@ def main() -> None:
         until = datetime.fromisoformat(args.until) if args.until else None
         if until and until.tzinfo is None:
             until = until.astimezone()
-        asyncio.run(crawl(out, hosts, max_pages=args.max_pages, until=until))
+        asyncio.run(crawl(out, hosts, max_pages=args.max_pages, until=until, retry_thin=args.retry_thin))
         print(report(out))
     elif args.cmd == "footers":
         import httpx
