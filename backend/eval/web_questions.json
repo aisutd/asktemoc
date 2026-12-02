@@ -1,0 +1,437 @@
+{
+  "count": 48,
+  "questions": [
+    {
+      "id": "W1",
+      "question": "how many credit hours do i need for the MS in computer science at utd if i do the non-thesis route",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/ecs/computer-science/",
+      "category": "credit hours",
+      "quote": "The non-thesis plan also requires a minimum of 33 semester credit hours of courses.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-ecs-computer-science",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W2",
+      "question": "whats the min gpa for the cs masters",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/ecs/computer-science/",
+      "category": "admission",
+      "quote": "A GPA (grade point average) of at least 3.0 (last 60 semester credit hours). GPA in quantitative courses of at least 3.3.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-ecs-computer-science",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W3",
+      "question": "How many credit hours is the AuD program?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/bbs/audiology/",
+      "category": "credit hours",
+      "quote": "The Doctor of Audiology (AuD) degree requires 100 semester credit hours.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-bbs-audiology",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W4",
+      "question": "does audiology need GRE scores to get in",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/bbs/audiology/",
+      "category": "admission",
+      "quote": "Though the GRE score is included in the evaluation of the applicant's record, there is no minimum cut-off score for admission.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-bbs-audiology",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W5",
+      "question": "Do full-time funded MSEE students have to do a thesis?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/ecs/electrical-engineering/",
+      "category": "degree requirements",
+      "quote": "All full-time, supported students are required to participate in the thesis option.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-ecs-electrical-engineering",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W6",
+      "question": "how many semester hours total for the ATEC PhD after a master's?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/aht/atec-phd/",
+      "category": "credit hours",
+      "quote": "Students seeking a PhD in Arts, Technology, and Emerging Communication will normally complete a minimum of 60 semester credit hours",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-aht-atec-phd",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W7",
+      "question": "cant i do gmat insted of gre for the econ phd?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/epps/economics/",
+      "category": "admission",
+      "quote": "The program does not accept GMAT scores as a substitute for GRE scores.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-epps-economics",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W8",
+      "question": "I already have a master's. How many more credits for the public affairs PhD at UTD?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/epps/public-affairs/",
+      "category": "credit hours",
+      "quote": "The PhD in Public Affairs requires the completion of at least 54 semester credit hours of coursework beyond a 36-semester credit hour Master's degree.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-epps-public-affairs",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W9",
+      "question": "If I fail the public affairs PhD qualifying exam, do I get to retake it?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/epps/public-affairs/",
+      "category": "degree requirements",
+      "quote": "If a student fails any section of the exam, he or she will be given the opportunity to retake failed section(s).",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-epps-public-affairs",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W10",
+      "question": "wat file format does my dissertation have to be in",
+      "url": "https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/",
+      "category": "graduate school policy",
+      "quote": "Our office only accepts submissions created in Microsoft Word or in LaTeX (templates can be found below).",
+      "doc_title": "site/graduate.utdallas.edu/new-and-current-students-dissertation-and-thesis",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W11",
+      "question": "I want to defend in January 2027, when do i have to submit my dissertation by?",
+      "url": "https://graduate.utdallas.edu/new-and-current-students/deadlines/",
+      "category": "graduate school policy",
+      "quote": "All submissions for defenses held Jan. 4-8 must be submitted no later than Dec. 11, 2026.",
+      "doc_title": "site/graduate.utdallas.edu/new-and-current-students-deadlines",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W12",
+      "question": "Is the interaction design master's in ATEC open for applications?",
+      "url": "https://catalog.utdallas.edu/2025/graduate/programs/aht/atec-ma-interaction-design/",
+      "category": "admission",
+      "quote": "The Harry W. Bass Jr. School of Arts, Humanities, and Technology is not currently accepting applications to the Master of Arts in Arts, Technology, and Emerging Communication: Interaction Design Pathway program.",
+      "doc_title": "site/catalog.utdallas.edu/2025-graduate-programs-aht-atec-ma-interaction-design",
+      "group": "group_graduate"
+    },
+    {
+      "id": "W13",
+      "question": "How much does a 3 bedroom suite cost per semester at University Commons?",
+      "url": "https://housing.utdallas.edu/university-commons-pricing-and-floorplans/",
+      "category": "housing",
+      "quote": "Private bedroom — $4,785 per semester, all utilities included; academic year agreement, summer additional.",
+      "doc_title": "site/housing.utdallas.edu/university-commons-pricing-and-floorplans",
+      "group": "group_housing"
+    },
+    {
+      "id": "W14",
+      "question": "who do i call if theres an emergency maintenance issue in my apartment",
+      "url": "https://housing.utdallas.edu/contact/",
+      "category": "housing",
+      "quote": "Emergency requests must be reported in person or by calling the appropriate building listed.",
+      "doc_title": "site/housing.utdallas.edu/contact",
+      "group": "group_housing"
+    },
+    {
+      "id": "W15",
+      "question": "Is renters insurance required to live in university housing?",
+      "url": "https://housing.utdallas.edu/resources/frequently-asked-questions/",
+      "category": "housing",
+      "quote": "Residents are strongly encouraged to purchase some kind of insurance plan to cover potential losses or liability for their belongings while living on campus.",
+      "doc_title": "site/housing.utdallas.edu/resources-frequently-asked-questions",
+      "group": "group_housing"
+    },
+    {
+      "id": "W16",
+      "question": "can i bring my car to campus if i live in the apartments? do i need a parkng pass",
+      "url": "https://housing.utdallas.edu/resources/frequently-asked-questions/",
+      "category": "housing",
+      "quote": "Residents may bring a vehicle to campus. Parking decals are required and may be purchased from the Parking Office.",
+      "doc_title": "site/housing.utdallas.edu/resources-frequently-asked-questions",
+      "group": "group_housing"
+    },
+    {
+      "id": "W17",
+      "question": "Is there a minimum stay for summer guest housing?",
+      "url": "https://housing.utdallas.edu/housing-departments/guest-housing/pricing-summer-guest-housing/",
+      "category": "housing",
+      "quote": "There is a seven night minimum requirement for all accommodations.",
+      "doc_title": "site/housing.utdallas.edu/housing-departments-guest-housing-pricing-summer-guest-housing",
+      "group": "group_housing"
+    },
+    {
+      "id": "W18",
+      "question": "What does the Student Fee Advisory Committee actually do?",
+      "url": "https://studentaffairs.utdallas.edu/studentfee/",
+      "category": "student life",
+      "quote": "considers budget requests and makes recommendations for the allocation of funds from the following student fees:",
+      "doc_title": "site/studentaffairs.utdallas.edu/studentfee",
+      "group": "group_housing"
+    },
+    {
+      "id": "W19",
+      "question": "Do you know if I can get a Dean's Certification for grad school applications? how long does it take",
+      "url": "https://conduct.utdallas.edu/students/deans-certification/",
+      "category": "conduct",
+      "quote": "The certification will be mailed directly to the admitting/inquiring institution or employer. Response time is approximately five (5) business days.",
+      "doc_title": "site/conduct.utdallas.edu/students-deans-certification",
+      "group": "group_housing"
+    },
+    {
+      "id": "W20",
+      "question": "whats the penalty for not reporting hazing that i know about",
+      "url": "https://conduct.utdallas.edu/policies/hazing/",
+      "category": "conduct",
+      "quote": "The penalty for failure to report is a fine of up to $1,000, up to 180 days in jail, or both.",
+      "doc_title": "site/conduct.utdallas.edu/policies-hazing",
+      "group": "group_housing"
+    },
+    {
+      "id": "W21",
+      "question": "cn i report hazing anonymusly or do they need my name",
+      "url": "https://conduct.utdallas.edu/policies/hazing/",
+      "category": "conduct",
+      "quote": "You have the option to submit a report anonymously; however, the Office of Community Standards and Conduct may be limited in completing the investigation",
+      "doc_title": "site/conduct.utdallas.edu/policies-hazing",
+      "group": "group_housing"
+    },
+    {
+      "id": "W22",
+      "question": "What's the phone number for a TDC certification advisor if I'm an undergrad?",
+      "url": "https://teach.utdallas.edu/admission-requirements/undergraduate-transfer/",
+      "category": "teaching certification",
+      "quote": "Call 972-883-2730 to schedule an appointment with a TDC Certification Advisor.",
+      "doc_title": "site/teach.utdallas.edu/admission-requirements-undergraduate-transfer",
+      "group": "group_housing"
+    },
+    {
+      "id": "W23",
+      "question": "what gpa do i need to get officially admitted to the teacher cert program as an undergrad",
+      "url": "https://teach.utdallas.edu/admission-requirements/undergraduate-transfer/",
+      "category": "teaching certification",
+      "quote": "Possess an overall GPA of 2.75 or higher or a GPA of 2.75 or higher for the last 60 semester hours of course work.",
+      "doc_title": "site/teach.utdallas.edu/admission-requirements-undergraduate-transfer",
+      "group": "group_housing"
+    },
+    {
+      "id": "W24",
+      "question": "Does UTeach Dallas send my paperwork to the state after I finish? do I have to do anything?",
+      "url": "https://uteach.utdallas.edu/students/advising/certification/",
+      "category": "teaching certification",
+      "quote": "The UTeach Dallas program provides documentation to the SBEC liaison in the Teacher Development Center verifying that you have completed the UTeach Dallas program.",
+      "doc_title": "site/uteach.utdallas.edu/students-advising-certification",
+      "group": "group_housing"
+    },
+    {
+      "id": "W25",
+      "question": "Do business (JSOM) undergrad classes cost extra on top of regular tuition?",
+      "url": "https://bursar.utdallas.edu/tuition/tuition-rates/",
+      "category": "tuition and billing",
+      "quote": "Naveen Jindal School of Management | All MGT Undergraduate | $60.00 per credit hour",
+      "doc_title": "site/bursar.utdallas.edu/tuition-tuition-rates",
+      "group": "group_money"
+    },
+    {
+      "id": "W26",
+      "question": "if i drop one class do i get money back? when do i have to drop by",
+      "url": "https://bursar.utdallas.edu/payments-refunds/refunds/",
+      "category": "tuition and billing",
+      "quote": "Students who drop a course or multiple courses – but remain in at least one semester credit hour – are entitled to a 100 percent refund for those classes dropped by the Census Day of the session.",
+      "doc_title": "site/bursar.utdallas.edu/payments-refunds-refunds",
+      "group": "group_money"
+    },
+    {
+      "id": "W27",
+      "question": "Can my parent pay my tuition on EZPay for me?",
+      "url": "https://bursar.utdallas.edu/payments-refunds/tuition-payments/",
+      "category": "tuition and billing",
+      "quote": "Students may add authorized users to an EZPay account. This will allow the person to view bills, make payments on a student’s behalf and create an authorized user refund profile.",
+      "doc_title": "site/bursar.utdallas.edu/payments-refunds-tuition-payments",
+      "group": "group_money"
+    },
+    {
+      "id": "W28",
+      "question": "wat happens if i dont pay my tuition by the due date?",
+      "url": "https://bursar.utdallas.edu/payments-refunds/tuition-payments/",
+      "category": "tuition and billing",
+      "quote": "Students who fail to make full payment to the University for tuition, fees, short-term loans or installment plans by the published due dates are subject to the following consequences:",
+      "doc_title": "site/bursar.utdallas.edu/payments-refunds-tuition-payments",
+      "group": "group_money"
+    },
+    {
+      "id": "W29",
+      "question": "does dropping a class after census day show up as a W on my transcipt?",
+      "url": "https://registrar.utdallas.edu/registration/dropping-a-class/online-drop-withdrawal-process-for-undergraduate-students/",
+      "category": "registration",
+      "quote": "After the course session census date, withdrawing from a course will result in a Withdrawal (W/WL) grade on the official academic record.",
+      "doc_title": "site/registrar.utdallas.edu/registration-dropping-a-class-online-drop-withdrawal-process-for-undergraduate-students",
+      "group": "group_money"
+    },
+    {
+      "id": "W30",
+      "question": "How do I register for a class that needs an instructor permission number?",
+      "url": "https://registrar.utdallas.edu/registration/registering-for-classes/register-permission-number/",
+      "category": "registration",
+      "quote": "Enter the Permission number provided by your instructor for registration and click next.",
+      "doc_title": "site/registrar.utdallas.edu/registration-registering-for-classes-register-permission-number",
+      "group": "group_money"
+    },
+    {
+      "id": "W31",
+      "question": "When are the fall 2026 final exams?",
+      "url": "https://registrar.utdallas.edu/final-exam-assignments/",
+      "category": "registration",
+      "quote": "Full term and second 8-week classes: December 11 – 16",
+      "doc_title": "site/registrar.utdallas.edu/final-exam-assignments",
+      "group": "group_money"
+    },
+    {
+      "id": "W32",
+      "question": "What's the application fee for freshman applying through Common App?",
+      "url": "https://enroll.utdallas.edu/freshman/deadlines-and-fees/",
+      "category": "admissions",
+      "quote": "**Applying through Common Application**: When submitting your application through Common Application, pay your $75 application fee inside the application.",
+      "doc_title": "site/enroll.utdallas.edu/freshman-deadlines-and-fees",
+      "group": "group_money"
+    },
+    {
+      "id": "W33",
+      "question": "I'm from India, do I still need to take the TOEFL?",
+      "url": "https://enroll.utdallas.edu/apply/international-applicants/toefl-exempt-countries/",
+      "category": "international students",
+      "quote": "Applicants who are native to a country listed on this page are excused from the English proficiency requirement at The University of Texas at Dallas.",
+      "doc_title": "site/enroll.utdallas.edu/apply-international-applicants-toefl-exempt-countries",
+      "group": "group_money"
+    },
+    {
+      "id": "W34",
+      "question": "waht is the ISSS fee for international students and when is it charged?",
+      "url": "https://isso.utdallas.edu/immigration-status/fee/",
+      "category": "international students",
+      "quote": "It is a mandatory $150 fee for those students and is assessed at the time of registration.",
+      "doc_title": "site/isso.utdallas.edu/immigration-status-fee",
+      "group": "group_money"
+    },
+    {
+      "id": "W35",
+      "question": "How early should I submit my FAFSA before the financial aid priority deadline?",
+      "url": "https://finaid.utdallas.edu/deadlines/",
+      "category": "financial aid",
+      "quote": "To ensure timely delivery, you should submit your application at least two weeks before the priority deadline.",
+      "doc_title": "site/finaid.utdallas.edu/deadlines",
+      "group": "group_money"
+    },
+    {
+      "id": "W36",
+      "question": "How many hours do I need to be enrolled in for my financial aid to disburse?",
+      "url": "https://finaid.utdallas.edu/receiving-aid/disbursements-and-refunds/",
+      "category": "financial aid",
+      "quote": "You need to be enrolled at UT Dallas in at least 6 hours as an undergraduate student and 5 hours as a graduate student for most institutional, state, and/or loan aid to be disbursed.",
+      "doc_title": "site/finaid.utdallas.edu/receiving-aid-disbursements-and-refunds",
+      "group": "group_money"
+    },
+    {
+      "id": "W37",
+      "question": "Do I have to pay for TimelyCare? I'm broke lol",
+      "url": "https://counseling.utdallas.edu/timelycare-app/",
+      "category": "health and counseling",
+      "quote": "There is no cost to use this mental health service for UT Dallas students.",
+      "doc_title": "site/counseling.utdallas.edu/timelycare-app",
+      "group": "group_services"
+    },
+    {
+      "id": "W38",
+      "question": "Is there someone I can talk to right now if I'm in a personal crisis, even at night?",
+      "url": "https://counseling.utdallas.edu/now/",
+      "category": "health and counseling",
+      "quote": "You may call 972-UTD-TALK (972-883-8255) to access a mental health professional 24/7.",
+      "doc_title": "site/counseling.utdallas.edu/now",
+      "group": "group_services"
+    },
+    {
+      "id": "W39",
+      "question": "Who do I call if I see a crime happening right now on campus?",
+      "url": "https://police.utdallas.edu/forms/silent-witness/",
+      "category": "safety",
+      "quote": "For crimes in progress or an incident requiring immediate police response, dial 911 or call UTD Police Communications at 972-883-2222.",
+      "doc_title": "site/police.utdallas.edu/forms-silent-witness",
+      "group": "group_services"
+    },
+    {
+      "id": "W40",
+      "question": "My parents want to get the UTD emergency text alerts. How do they sign up?",
+      "url": "https://utdallas.edu/safety/",
+      "category": "safety",
+      "quote": "Parents and others can sign up by texting UTDALERT to 888777.",
+      "doc_title": "site/utdallas.edu/safety",
+      "group": "group_services"
+    },
+    {
+      "id": "W41",
+      "question": "Is there a free place on campus to get a headshot for LinkedIn?",
+      "url": "https://career.utdallas.edu/",
+      "category": "career",
+      "quote": "Drop by the University Career Center (SSB 3.300) for a free headshot with the Iris Photo Booth!",
+      "doc_title": "site/career.utdallas.edu/index",
+      "group": "group_services"
+    },
+    {
+      "id": "W42",
+      "question": "do i need to make a new account for 12twenty? im a current student",
+      "url": "https://career.utdallas.edu/12twenty-students/",
+      "category": "career",
+      "quote": "If you are a **current student**, log in today using your UT Dallas Single Sign-On (SSO). Please do not create a new account.",
+      "doc_title": "site/career.utdallas.edu/12twenty-students",
+      "group": "group_services"
+    },
+    {
+      "id": "W43",
+      "question": "How long can I reserve a study room in the library for?",
+      "url": "https://library.utdallas.edu/about-the-library/reserve-a-study-room/",
+      "category": "library",
+      "quote": "Each room reservation is limited to a maximum of four hours, with one active reservation allowed per 24-hour period.",
+      "doc_title": "site/library.utdallas.edu/about-the-library-reserve-a-study-room",
+      "group": "group_services"
+    },
+    {
+      "id": "W44",
+      "question": "where do i pay my library fine",
+      "url": "https://library.utdallas.edu/pay-fines/",
+      "category": "library",
+      "quote": "Make your payments for fines and fees online.",
+      "doc_title": "site/library.utdallas.edu/pay-fines",
+      "group": "group_services"
+    },
+    {
+      "id": "W45",
+      "question": "Where can I get in-person tech help on campus when my laptop breaks?",
+      "url": "https://oit.utdallas.edu/servicedesk/service-desk-hours/",
+      "category": "IT help",
+      "quote": "Walk-in support is provided at the TechKnowledgy Bar and OIT computer labs.",
+      "doc_title": "site/oit.utdallas.edu/servicedesk-service-desk-hours",
+      "group": "group_services"
+    },
+    {
+      "id": "W46",
+      "question": "what does a NetID look like? mine starts with dal i think",
+      "url": "https://oit.utdallas.edu/netid/",
+      "category": "IT help",
+      "quote": "It can start with initials or “dal” followed by numbers (e.g., abc123456 or dal123456).",
+      "doc_title": "site/oit.utdallas.edu/netid",
+      "group": "group_services"
+    },
+    {
+      "id": "W47",
+      "question": "Do I need to reserve the outdoor sand volleyball courts or can I just show up?",
+      "url": "https://urec.utdallas.edu/urec-facilities/reservations-and-rentals/",
+      "category": "recreation",
+      "quote": "The outdoor sand volleyball and basketball courts are available on a first-come, first-served basis and do not require reservations.",
+      "doc_title": "site/urec.utdallas.edu/urec-facilities-reservations-and-rentals",
+      "group": "group_services"
+    },
+    {
+      "id": "W48",
+      "question": "what GPA do I need for liberal arts honors?",
+      "url": "https://honors.utdallas.edu/apply/",
+      "category": "honors",
+      "quote": "Applicants must rank in the top 10% of high school class or have a 3.6 GPA.",
+      "doc_title": "site/honors.utdallas.edu/apply",
+      "group": "group_services"
+    }
+  ]
+}
