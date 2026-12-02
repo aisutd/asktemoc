@@ -34,3 +34,9 @@ app/services/data/general/
 .DS_Store
 .vscode/
 .idea/
+
+# retrieval eval caches (embeddings, BM25 chunks)
+.cache/
+
+# t*.py above is for scratch files; keep test modules tracked
+!test_*.py

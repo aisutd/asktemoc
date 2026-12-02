@@ -1,0 +1,463 @@
+{
+  "source": {
+    "file": "eval_questions.md"
+  },
+  "count": 55,
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What are the core requirements for the BS in Computer Science at UTD?",
+      "relevant": [
+        "bachelor_of_science_in_computer_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q2",
+      "question": "How many total credit hours are required to complete the BS in Computer Science?",
+      "relevant": [
+        "bachelor_of_science_in_computer_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q3",
+      "question": "What math courses are required for the BS in Electrical Engineering?",
+      "relevant": [
+        "bachelor_of_science_in_electrical_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q4",
+      "question": "What is the Certificate in Quantum Information and what courses does it require?",
+      "relevant": [
+        "certificate_in_quantum_information/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q5",
+      "question": "What are the requirements for the BS in Biology and Healthcare Management double major?",
+      "relevant": [
+        "bs_in_biology_and_healthcare_management_double_major/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q6",
+      "question": "What courses are listed under the Certificate in Intercultural Communication?",
+      "relevant": [
+        "certificate_in_intercultural_communication/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q7",
+      "question": "What does the Certificate in Military Science Leadership require, and who is eligible?",
+      "relevant": [
+        "certificate_in_military_science_leadership/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q8",
+      "question": "What courses make up the Certificate in Applied Experience Design and Research?",
+      "relevant": [
+        "certificate_in_applied_experience_design_and_research/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q9",
+      "question": "What are the upper-division elective options for the BS in Computer Science?",
+      "relevant": [
+        "bachelor_of_science_in_computer_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q10",
+      "question": "What are the requirements for the standalone BS in Healthcare Management at UTD?",
+      "relevant": [
+        "bachelor_of_science_in_healthcare_management/requirements"
+      ],
+      "note": "(revised \u2014 target corrected to standalone degree)"
+    },
+    {
+      "id": "Q11",
+      "question": "What science or lab courses are required in the BS in Electrical Engineering?",
+      "relevant": [
+        "bachelor_of_science_in_electrical_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q12",
+      "question": "What courses are required for the BS in Accounting at UTD?",
+      "relevant": [
+        "bachelor_of_science_in_accounting/requirements"
+      ],
+      "note": "(revised \u2014 replaced redundant quantum cert question)"
+    },
+    {
+      "id": "Q13",
+      "question": "What certificates at UTD focus on communication, design, or user experience?",
+      "relevant": [
+        "certificate_in_intercultural_communication/requirements",
+        "certificate_in_applied_experience_design_and_research/requirements",
+        "certificate_in_user_experience_ux_research/requirements"
+      ],
+      "note": "(revised framing)"
+    },
+    {
+      "id": "Q14",
+      "question": "What is the difference in core requirements between a BS in Computer Science and a BS in Electrical Engineering at UTD?",
+      "relevant": [
+        "bachelor_of_science_in_computer_science/requirements",
+        "bachelor_of_science_in_electrical_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q15",
+      "question": "What are the course requirements for the BA in Animation and Games at UTD?",
+      "relevant": [
+        "bachelor_of_arts_in_animation_and_games/requirements"
+      ],
+      "note": "(revised \u2014 replaced redundant military cert question)"
+    },
+    {
+      "id": "Q16",
+      "question": "What does the BS in Business Analytics and Artificial Intelligence require?",
+      "relevant": [
+        "bachelor_of_science_in_business_analytics_and_artificial_intelligence/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q17",
+      "question": "What courses are required for the BS in Cybersecurity and Risk Management?",
+      "relevant": [
+        "bachelor_of_science_in_cybersecurity_and_risk_management/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q18",
+      "question": "How do the core requirements for the BS in Software Engineering compare to those for the BS in Computer Science?",
+      "relevant": [
+        "bachelor_of_science_in_software_engineering/requirements",
+        "bachelor_of_science_in_computer_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q19",
+      "question": "What are the requirements for the Certificate in Cyber Defense?",
+      "relevant": [
+        "certificate_in_cyber_defense/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q20",
+      "question": "What courses does the BS in Biomedical Engineering require?",
+      "relevant": [
+        "bachelor_of_science_in_biomedical_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q21",
+      "question": "What is required for the BS in Neuroscience at UTD?",
+      "relevant": [
+        "bachelor_of_science_in_neuroscience/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q22",
+      "question": "How do the requirements differ between the BA in Economics and the BS in Finance and Economics double major?",
+      "relevant": [
+        "bachelor_of_arts_in_economics/requirements",
+        "bs_in_economics_and_finance_double_major/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q23",
+      "question": "What courses make up the Certificate in Data Science?",
+      "relevant": [
+        "certificate_in_data_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q24",
+      "question": "What are the requirements for the BS in Mechanical Engineering?",
+      "relevant": [
+        "bachelor_of_science_in_mechanical_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q25",
+      "question": "What programs at UTD focus on sustainability or environmental topics?",
+      "relevant": [
+        "bachelor_of_sustainability_planning_and_policy/requirements",
+        "certificate_in_sustainable_earth_and_environment/requirements",
+        "certificate_in_sustainable_energy_engineering/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q26",
+      "question": "What is the BS in Marketing and what courses does it require?",
+      "relevant": [
+        "bachelor_of_science_in_marketing/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q27",
+      "question": "What are the requirements for the Certificate in Innovation and Entrepreneurship?",
+      "relevant": [
+        "certificate_in_innovation_and_entrepreneurship/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q28",
+      "question": "Does UTD have a pre-law program or certificate, and what does it cover?",
+      "relevant": [
+        "certificate_in_legal_research_and_writing/requirements",
+        "ba_in_literature_pre_law_concentration/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q29",
+      "question": "What are the requirements for the BA in Visual and Performing Arts \u2014 Film concentration?",
+      "relevant": [
+        "ba_in_visual_and_performing_arts_film_concentration/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q30",
+      "question": "What programs at UTD combine business with another discipline as a prescribed double major?",
+      "relevant": [
+        "bs_in_global_business_and_marketing_double_major/requirements",
+        "bs_in_global_business_and_supply_chain_management_and_analytics_double_major/requirements",
+        "bs_in_business_analytics_and_artificial_intelligence_and_supply_chain_management_and_analytics_double_major/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q31",
+      "question": "What does UT Dallas require to become a certified teacher through the BA in Education with 7-12 Social Studies (History)?",
+      "relevant": [
+        "ba_in_education_7_12_social_studies_with_a_concentration_in_history/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q32",
+      "question": "What is the BS in Healthcare Studies and what courses does it require?",
+      "relevant": [
+        "bachelor_of_science_in_healthcare_studies/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q33",
+      "question": "Which Society of Actuaries exams does the BS in Actuarial Science prepare students to take?",
+      "relevant": [
+        "bachelor_of_science_in_actuarial_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q34",
+      "question": "Which calculus and general chemistry courses are required for the BS in Biochemistry?",
+      "relevant": [
+        "bachelor_of_science_in_biochemistry/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q35",
+      "question": "What geology courses does the BS in Geosciences require, and what careers does it lead to?",
+      "relevant": [
+        "bachelor_of_science_in_geosciences/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q36",
+      "question": "How do the requirements for the BA in Biology differ from the BS in Molecular Biology?",
+      "relevant": [
+        "bachelor_of_arts_in_biology/requirements",
+        "bachelor_of_science_in_molecular_biology/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q37",
+      "question": "What career paths does the BA in Criminology prepare students for?",
+      "relevant": [
+        "bachelor_of_arts_in_criminology/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q38",
+      "question": "What is the difference between the BS in Public Policy and the BS in Public Affairs?",
+      "relevant": [
+        "bachelor_of_science_in_public_policy/requirements",
+        "bachelor_of_science_in_public_affairs/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q39",
+      "question": "What is the Certificate in Compassionate Law Enforcement Active Response (CLEAR) and how many credit hours is it?",
+      "relevant": [
+        "certificate_in_compassionate_law_enforcement_active_response_clear/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q40",
+      "question": "What are the requirements for the Music concentration in the BA in Visual and Performing Arts?",
+      "relevant": [
+        "ba_in_visual_and_performing_arts_music_concentration/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q41",
+      "question": "What concentrations does the BA in Literature offer, and what does the Creative Writing concentration require?",
+      "relevant": [
+        "bachelor_of_arts_in_literature/requirements",
+        "ba_in_literature_creative_writing_concentration/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q42",
+      "question": "What are the degree requirements for the BA in History?",
+      "relevant": [
+        "bachelor_of_arts_in_history/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q43",
+      "question": "What does the sample four-year degree plan for the BS in Psychology look like for the first fall semester?",
+      "relevant": [
+        "bachelor_of_science_in_psychology/example"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q44",
+      "question": "What does the sample four-year degree plan for the BS in Computer Science look like for the first year?",
+      "relevant": [
+        "bachelor_of_science_in_computer_science/example"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q45",
+      "question": "Which undergraduate programs at UTD have a Fast Track option?",
+      "relevant": [
+        "undergraduate_catalog_overview/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q46",
+      "question": "How many credit hours and how many core curriculum hours does the BA in Education with EC-6 Core Subjects require?",
+      "relevant": [
+        "ba_in_education_ec_6_core_subjects/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q47",
+      "question": "What are the degree requirements for the BS in Education with a 4-8 Mathematics focus?",
+      "relevant": [
+        "bs_in_education_4_8_mathematics/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q48",
+      "question": "How does the BA in Education 4-8 English, Language Arts and Reading (ELAR) differ from the 4-8 Social Studies track?",
+      "relevant": [
+        "ba_in_education_4_8_english_language_arts_and_reading_elar/requirements",
+        "ba_in_education_4_8_social_studies/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q49",
+      "question": "What are the two routes to teacher certification at UT Dallas, and which schools run them?",
+      "relevant": [
+        "ba_in_education_ec_6_core_subjects/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q50",
+      "question": "What does the sample four-year degree plan for the BS in Education 4-8 Science look like?",
+      "relevant": [
+        "bs_in_education_4_8_science/example"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q51",
+      "question": "What is the difference between the BA in Education 4-8 Science and the BS in Education 4-8 Science?",
+      "relevant": [
+        "ba_in_education_4_8_science/requirements",
+        "bs_in_education_4_8_science/requirements"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q52",
+      "question": "How much more per semester credit hour do Oklahoma residents pay than the Texas resident tuition rate?",
+      "relevant": [
+        "web/utd_tuition_rates"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q53",
+      "question": "Which terms do the 2026-2027 variable tuition plan rates apply to?",
+      "relevant": [
+        "web/utd_tuition_rates"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q54",
+      "question": "What are the two paths for teacher certification listed on UT Dallas's academics page, and who is each for?",
+      "relevant": [
+        "web/utd_academics"
+      ],
+      "note": ""
+    },
+    {
+      "id": "Q55",
+      "question": "What is the Bursar Office's email address and what are its office hours?",
+      "relevant": [
+        "web/utd_tuition_rates"
+      ],
+      "note": ""
+    }
+  ]
+}
