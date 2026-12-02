@@ -102,11 +102,11 @@
  "out_of_corpus": [
   {
    "id": "X1",
-   "question": "how much is rent for a University Village apartment per month?"
+   "question": "Who won the most recent Super Bowl?"
   },
   {
    "id": "X2",
-   "question": "What are the dining hall hours on weekends?"
+   "question": "What is the weather forecast for Richardson this weekend?"
   },
   {
    "id": "X3",
@@ -114,15 +114,15 @@
   },
   {
    "id": "X4",
-   "question": "What is on the menu at the Student Union food court today?"
+   "question": "What is the current price of Bitcoin?"
   },
   {
    "id": "X5",
-   "question": "What is the weather forecast for Richardson this weekend?"
+   "question": "Can you recommend a good movie to watch tonight?"
   },
   {
    "id": "X6",
-   "question": "What is the best pizza place near campus?"
+   "question": "What was my GPA last semester?"
   }
  ]
 }

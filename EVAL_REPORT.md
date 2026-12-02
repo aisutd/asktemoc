@@ -7,46 +7,47 @@ Other sections (corpus, retrieval) are for their owners to add.
 ### Summary
 
 - The app now uses a revised citation prompt with `gpt-4o-mini`, temperature 0, 5 chunks.
-- Verbatim citations went from 77% to 87%; expected facts found from 51/56 to 52/56.
+- On the final corpus (1,910 documents), verbatim citations went from 82% to 94% and expected facts found
+  from 49/56 to 50/56 against the app's old prompt.
 - All 6 out-of-corpus questions are declined.
 - **Known serious error:** asked how many hours the BS in Computer Science needs, the app answers 120.
   The catalog says 124.
-- **Corpus changed after these measurements.** The numbers below are on 202 documents / 874 chunks. On
-  1,901 documents / 5,922 chunks (2026-12-02) the prompt ranking holds (`revised` leads on citations and
-  faithfulness), but k=3 now loses answers and k=8 edges out k=5. Four of the six out-of-corpus questions
-  became answerable because the corpus grew. See `backend/evaluation/results/corpus2_comparison.md`.
+- The corpus grew from 202 to 1,910 documents after #17 and #20, so the measurements were re-run on it. The
+  prompt ranking and k=5 held. See `backend/evaluation/results/corpus3_comparison.md`. The first pass (874
+  chunks) is kept as history.
 - **Not tested on the deployed system.**
 
 ### How it was measured
 
 55 questions from Role B's set plus 6 out-of-corpus and, in the regression, 5 misspelled. Retrieval is
-the app's query against the shared Neon corpus (202 documents, 874 chunks), read-only. Expected facts
+the app's query against the shared Neon corpus (1,910 documents, 5,927 chunks; the first pass used 202 and 874), read-only. Expected facts
 exist for 21 questions. Code and raw answers: `backend/evaluation/`.
 
 ### Prompt comparison (k=5, temperature 0)
 
 | Prompt | Facts found (of 56) | Verbatim citations | Claims judged supported | Declined unanswerable |
 | --- | --- | --- | --- | --- |
-| Previous app prompt | 51 | 77% | 94.6% | 6/6 |
-| Direct | 52 | 82% | 94.6% | 5/6 |
-| Few-shot | 51 | 75% | 94.9% | 6/6 |
-| Chain-of-thought | 52 | 71% | 96.7% | 6/6 |
-| **Revised (in use)** | 52 | 87% | 94.6% | 6/6 |
+| Previous app prompt | 49 | 82% | 95.7% | 6/6 |
+| Direct | 50 | 91% | 97.4% | 6/6 |
+| Few-shot | 47 | 85% | 95.5% | 6/6 |
+| Chain-of-thought | 41 | 73% | 97.2% | 6/6 |
+| **Revised (in use)** | 50 | 94% | 97.0% | 6/6 |
 
 Chain-of-thought was rejected: it dropped its answer marker 5 times, which would show reasoning to users,
 and it is slower.
 
 ### Chunks sent to the model
 
-k = 3, 5 and 8 scored the same on expected facts. Smaller k gave more unsupported credit-hour figures
-(5, 3, 2 questions); larger k gave worse citations (92%, 87%, 81% verbatim) and higher cost. None of
-these differences is established as significant. k stays at 5.
+On the final corpus k=3 loses answers (46 facts found vs. 50 at k=5). k=8 finds 52 but costs about 15% more
+latency, about 38% higher cost per run and, in this run, 4 points fewer verbatim citations (90% vs. 94%).
+The gain is small for the cost, so k stays at 5.
 
 ### Regression (locked config, through the app's chain)
 
-No errors. Expected facts found: single-fact 16/17, one-program requirements 23/24, comparisons 0/2,
-broad 11/11, sample plans 2/2, misspelled 12/13. Latency from one laptop: first token p50 1.0 s,
-total p50 3.2 s, p95 5.3 s. Full table and failure list: `backend/evaluation/results/week7_*.md`.
+No errors. Expected facts found: 61/69 (single-fact 15/17, one-program requirements 22/24, comparisons 0/2,
+broad 11/11, sample plans 2/2, misspelled 11/13); verbatim citations 146/160; all 6 out-of-corpus declined.
+Latency from one laptop: first token p50 1.2 s, total p50 3.0 s, p95 5.1 s. Full table and failure list:
+`backend/evaluation/results/corpus3_regression.md` (first pass: `week7_*.md`).
 
 ### Known problems
 

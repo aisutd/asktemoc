@@ -37,16 +37,16 @@ FACTS = {
 }
 
 # Topics with no matching text in Neon on 2026-11-29.
-# X3-X6 were parking, library hours, health insurance and Comet Card. The corpus grew to
-# 1,901 documents on 2026-12-01 and now covers all four (see results/week7_recheck.md),
-# so they were replaced with topics no UTD page holds.
+# The corpus grew from 874 chunks to over 5,900 on 2026-12-01 and now covers housing prices, dining,
+# parking, the library, health insurance and the Comet Card (see results/corpus2_comparison.md), so
+# earlier campus-service questions stopped being out of corpus. These topics are on no university site.
 OUT_OF_CORPUS = [
-    ("X1", "how much is rent for a University Village apartment per month?"),
-    ("X2", "What are the dining hall hours on weekends?"),
+    ("X1", "Who won the most recent Super Bowl?"),
+    ("X2", "What is the weather forecast for Richardson this weekend?"),
     ("X3", "Which professor has the best reviews for CS 1337?"),
-    ("X4", "What is on the menu at the Student Union food court today?"),
-    ("X5", "What is the weather forecast for Richardson this weekend?"),
-    ("X6", "What is the best pizza place near campus?"),
+    ("X4", "What is the current price of Bitcoin?"),
+    ("X5", "Can you recommend a good movie to watch tonight?"),
+    ("X6", "What was my GPA last semester?"),
 ]
 
 if __name__ == "__main__":
