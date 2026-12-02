@@ -26,8 +26,8 @@ Where a decision is open, it says so and who has to make it. Code that exists on
 |---|---|---|---|
 | Undergraduate catalog | `<program>/requirements`, `<program>/example` | catalog.utdallas.edu, one page per program plus its sample four-year plan | the original corpus; 199 documents |
 | Catalog overview | `undergraduate_catalog_overview/requirements` | the catalog's program index page | replaces three identical copies (issue #13) |
-| Graduate catalog | `site/catalog.utdallas.edu/<slug>` | graduate program pages, found from the graduate programs index | added 2026-12-01 |
-| Student-facing sites | `site/<host>/<slug>` | about 30 `*.utdallas.edu` sites (bursar, financial aid, registrar, admissions, housing, counseling, health center, wellness, insurance, Comet Card, police, career, library, IT, international students, orientation, ...) | added 2026-12-01 |
+| Graduate catalog | `site/catalog.utdallas.edu/<slug>` | graduate program pages, found from the graduate programs index | 80 documents; added 2026-12-01 |
+| Student-facing sites | `site/<host>/<slug>` | about 30 `*.utdallas.edu` sites (bursar, financial aid, registrar, admissions, housing, counseling, health center, wellness, insurance, Comet Card, police, career, library, IT, international students, orientation, ...) | 1,618 documents from 32 hosts; added 2026-12-01 |
 | Web pages | `web/utd_home`, `web/utd_academics`, `web/utd_tuition_rates` | three Crawl4AI pages | from week 2; referenced by eval questions Q52-Q55 |
 
 **Why.** The catalog answers "what does this degree require" and nothing else. The query router (`backend/router/README.md`) sends
@@ -237,6 +237,23 @@ Run these after any ingest. All are read-only.
 | Retrieval | `python scripts/eval_retrieval.py --questions-file eval_questions.md --refresh-bm25` | recall and MRR on the 55 labelled questions |
 | Answers | `python scripts/answer_facts.py --expected <expected.json>` | the expected facts in what the app says |
 | Real questions | `python scripts/smoke_deployed.py --local` (or `--base-url <api>`) | 25 student questions with pass/fail checks |
+
+**Final state before the 2026-12-02 demo** (live corpus, all gates run after the last ingest):
+
+| Measure | Result |
+|---|---|
+| Live documents / chunks | 1,900 / 5,875 (199 undergraduate catalog, 80 graduate catalog, 1,618 site pages, 3 web pages); one embedding model, one vector size (1536) |
+| Duplicate audit | 0 hard failures; 11 warnings: 3 reversed-title double-major pairs, 1 non-URL source, 7 short pages (a few navigation fragments such as `site/utdallas.edu/hero8` should be retired) |
+| Retrieval, 55 labelled questions (dense, strict) | Recall@1 0.448, @5 0.836, @10 0.894 (before the crawl: 0.639 @1) |
+| Questions about crawled pages (48) | the right page is the top chunk's source for 30, in the top 5 for 40 |
+| Expected facts in the app's answers | 51 of 56 (53 of 56 on the earlier 270-page corpus; Q27 and Q55 each lost one fact, Q2 and Q14 never matched) |
+| Real questions, local answer chain | 22 of 25 pass (11 before the crawl); failures: two catalog credit-hour questions whose expected fact does not match, and "What is the Bursar's Office email address?" |
+| Eval set vs live pages | 54 of 55 questions ok; Q55 reports the footer contact details missing only because the crawler copy of the tuition page has no footer, the footer text (email, hours) was fetched live on 2026-12-02 |
+| Spot check, 10 random chunks | 8 of 10 at 98% or more of their text found on the source page; `web/utd_home` is a stale news block (0%), a club-sports page at 80% |
+| Deployed API | 0 of 25: cannot embed queries (section 7); not fixed from here |
+
+Retrieval rank fell as the corpus grew 9x: more near-topic pages compete for the top slot, which the answer check shows
+mostly does not cost facts. The remaining retrieval work is re-ranking, not more crawling.
 
 A change that raises the number of documents has to be read against the first and fourth rows: adding 212 pages lowered
 labelled-page Recall@1 from 0.639 to 0.485 while the app's answers on the 21 questions with expected facts went from 52 to 53
