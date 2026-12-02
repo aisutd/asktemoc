@@ -55,10 +55,15 @@ HOSTS = [
     "conduct.utdallas.edu", "urec.utdallas.edu", "uteach.utdallas.edu", "teach.utdallas.edu",
     "engineering.utdallas.edu", "nsm.utdallas.edu", "bbs.utdallas.edu", "epps.utdallas.edu",
     "jsom.utdallas.edu", "ah.utdallas.edu", "catalog.utdallas.edu",
+    # student services found by following links from the sites above (they publish no WordPress sitemap)
+    "services.utdallas.edu", "studenthealthcenter.utdallas.edu", "studentwellness.utdallas.edu", "insurance.utdallas.edu",
+    "cometcard.utdallas.edu", "transferservices.utdallas.edu", "icp.utdallas.edu", "transition.utdallas.edu",
 ]
 # Hosts without a sitemap: pages are the links on an index page whose path matches the pattern.
 INDEX_SEEDS = {
     "catalog.utdallas.edu": [("https://catalog.utdallas.edu/2025/graduate/programs", r"^/2025/graduate/programs/[^#?]+$")],
+    # the campus services site is large; only its transit and parking section is wanted
+    "services.utdallas.edu": [("https://services.utdallas.edu/transit/", r"^/transit(?:/[^#?]*)?$")],
 }
 APEX_CAP_FACTOR = 2        # the main site is far larger than the department sites
 
@@ -252,9 +257,9 @@ def parse_sitemap(xml_text: str) -> tuple[list[str], list[tuple[str, Optional[st
     return kids, pages
 
 
-async def discover_from_index(client, host: Host) -> list[tuple[str, Optional[str]]]:
+async def discover_from_index(client, host: Host, seeds: Optional[list] = None) -> list[tuple[str, Optional[str]]]:
     found: dict[str, tuple[str, Optional[str]]] = {}
-    for index_url, pattern in INDEX_SEEDS[host.name]:
+    for index_url, pattern in (seeds if seeds is not None else INDEX_SEEDS[host.name]):
         if host.stopped or not host.allowed(index_url):
             continue
         await host.wait()
@@ -279,6 +284,17 @@ async def discover(client, host: Host) -> list[tuple[str, Optional[str]]]:
     """Page URLs for a host from its sitemap(s) or index page, deduplicated by canonical URL."""
     if host.name in INDEX_SEEDS:
         return await discover_from_index(client, host)
+    pages = await _discover_sitemaps(client, host)
+    if pages or host.stopped:
+        return pages
+    # no usable sitemap: the home page and the pages it links to on the same host
+    home = f"https://{host.name}/"
+    linked = await discover_from_index(client, host, [(home, r"^/[^#?]*$")])
+    seen = {dedupe.dedupe_key(u) for u, _ in linked}
+    return linked if dedupe.dedupe_key(home) in seen else [(home, None)] + linked
+
+
+async def _discover_sitemaps(client, host: Host) -> list[tuple[str, Optional[str]]]:
     queue = list(host.sitemaps) or [f"https://{host.name}/wp-sitemap.xml"]
     seen_maps, found = set(), {}
     while queue and not host.stopped:

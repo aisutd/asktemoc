@@ -385,3 +385,15 @@ def test_finalize_cleans_pages_and_drops_draft_pages(tmp_path):
     assert [p.url.split("/")[-2] for p in kept] == ["deadlines"]
     assert "bugz" not in kept[0].text and "jo@gmail.com" not in kept[0].text
     assert any(d["reason"] == "draft page" for d in dropped)
+
+
+def test_a_host_without_a_sitemap_is_discovered_from_its_home_page_links(tmp_path):
+    host = "cometcard.utdallas.edu"
+    home = html_page("Comet Card", para("home", 90)).replace("</main>", '<a href="/getcard">Get a card</a><a href="https://other.utdallas.edu/x/">elsewhere</a></main>')
+    r = {f"https://{host}/robots.txt": (200, "User-agent: *\nCrawl-delay: 0", {}),
+         f"https://{host}/wp-sitemap.xml": (404, "", {}),
+         f"https://{host}/": (200, home, {}),
+         f"https://{host}/getcard/": (200, html_page("Get a card", para("card", 90)), {})}
+    stats, client = crawl_one(tmp_path, host, r)
+    assert stats["discovered"] == 2 and stats["kept"] == 2
+    assert not any("other.utdallas.edu" in u for u, _ in client.requests)
