@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     BACKEND_JWT_ISSUER: str = "asktemoc-web"
     ALLOWED_EMAIL_DOMAIN: str = "utdallas.edu"
 
+    # Bearer token for the corpus-management routes (documents, dashboard, ingest, legacy query).
+    # Unset means those routes answer 503: they stay closed unless an operator opens them on purpose.
+    ADMIN_API_TOKEN: Optional[str] = None
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @field_validator("LLM_PROVIDER", mode="before")

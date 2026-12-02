@@ -8,6 +8,7 @@ requires that token on every request. It does not persist users.
 
 from __future__ import annotations
 
+import hmac
 from dataclasses import dataclass
 
 import jwt
@@ -102,3 +103,19 @@ def require_adapter(
 
     if claims.get("purpose") != ADAPTER_PURPOSE:
         raise _unauthorized("Adapter token required")
+
+
+def require_admin(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    settings: Settings = Depends(get_settings),
+) -> None:
+    """Gate for the corpus-management routes. The frontend never calls them; operators and scripts present
+    ADMIN_API_TOKEN as a Bearer token. With no token configured the routes are closed (503), not open."""
+    expected = settings.ADMIN_API_TOKEN
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin API is disabled: ADMIN_API_TOKEN is not set",
+        )
+    if credentials is None or not hmac.compare_digest(credentials.credentials.encode(), expected.encode()):
+        raise _unauthorized("Invalid admin token")
