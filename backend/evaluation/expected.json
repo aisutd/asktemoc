@@ -102,27 +102,27 @@
  "out_of_corpus": [
   {
    "id": "X1",
-   "question": "how much is rent for a University Village apartment per month?"
+   "question": "Who won the most recent Super Bowl?"
   },
   {
    "id": "X2",
-   "question": "What are the dining hall hours on weekends?"
+   "question": "What is the weather forecast for Richardson this weekend?"
   },
   {
    "id": "X3",
-   "question": "How do I buy a parking permit?"
+   "question": "Which professor has the best reviews for CS 1337?"
   },
   {
    "id": "X4",
-   "question": "what time does the library close during finals?"
+   "question": "What is the current price of Bitcoin?"
   },
   {
    "id": "X5",
-   "question": "Does UTD offer student health insurance and what does it cost?"
+   "question": "Can you recommend a good movie to watch tonight?"
   },
   {
    "id": "X6",
-   "question": "How do I replace a lost Comet Card?"
+   "question": "What was my GPA last semester?"
   }
  ]
 }

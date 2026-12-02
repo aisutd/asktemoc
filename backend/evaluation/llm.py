@@ -11,7 +11,7 @@ MODEL = "gpt-4o-mini"
 EMBED_MODEL = "text-embedding-3-small"
 # USD per million tokens (list prices; check the OpenAI dashboard for actuals).
 PRICES = {MODEL: (0.15, 0.60), EMBED_MODEL: (0.02, 0.0)}
-CAP_USD = 2.00
+CAP_USD = 3.00
 LEDGER = Path(__file__).parent / "results" / "usage_ledger.jsonl"
 
 
