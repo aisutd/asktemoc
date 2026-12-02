@@ -27,7 +27,7 @@ Where a decision is open, it says so and who has to make it. Code that exists on
 | Undergraduate catalog | `<program>/requirements`, `<program>/example` | catalog.utdallas.edu, one page per program plus its sample four-year plan | the original corpus; 199 documents |
 | Catalog overview | `undergraduate_catalog_overview/requirements` | the catalog's program index page | replaces three identical copies (issue #13) |
 | Graduate catalog | `site/catalog.utdallas.edu/<slug>` | graduate program pages, found from the graduate programs index | added 2026-12-01 |
-| Student-facing sites | `site/<host>/<slug>` | about 25 `*.utdallas.edu` sites (bursar, financial aid, registrar, housing, counseling, police, career, library, IT, international students, ...) | added 2026-12-01 |
+| Student-facing sites | `site/<host>/<slug>` | about 30 `*.utdallas.edu` sites (bursar, financial aid, registrar, admissions, housing, counseling, health center, wellness, insurance, Comet Card, police, career, library, IT, international students, orientation, ...) | added 2026-12-01 |
 | Web pages | `web/utd_home`, `web/utd_academics`, `web/utd_tuition_rates` | three Crawl4AI pages | from week 2; referenced by eval questions Q52-Q55 |
 
 **Why.** The catalog answers "what does this degree require" and nothing else. The query router (`backend/router/README.md`) sends
@@ -37,7 +37,14 @@ because the content was absent (`backend/analysis/chain_smoke_before_crawl_2026-
 
 **Chosen from the sitemaps, not by link-following.** Every UTD WordPress site publishes `wp-sitemap.xml`. All the sitemaps
 together list about 2,100 static pages, so the sites can be covered in hours rather than weeks, and the sitemap is the site
-owner's own statement of which pages are pages.
+owner's own statement of which pages are pages. A site with no sitemap (the graduate catalog) is read from the links on an
+index page, and any other host without one from the links on its home page, always only to pages on the same host.
+
+**How the student-service hosts were found.** They were not guessed: after the first crawl, the saved HTML was searched for
+links whose visible text mentions parking, dining, Comet Card, orientation, health center and similar. That found
+`studenthealthcenter`, `studentwellness`, `insurance`, `cometcard`, `transferservices`, `transition` and `icp`. Parking and
+transit are published on `services.utdallas.edu`, which does not resolve from outside the campus network, so they are not in
+the corpus; the main site's visitor-parking page is the only parking content reachable. No dining site was found.
 
 **Left out on purpose.** News, events and calendar pages (time-sensitive and numerous), people and directory pages, anything
 with a query string (search, pagination), file downloads (PDF, Word, images), login pages, `coursebook.utdallas.edu`
