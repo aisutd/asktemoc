@@ -3,27 +3,21 @@ Download page as a PDF, opens a new tab
 Download page as a DOCX (MS Word) file
 Open page in a printable window, opens a new tab
 Compare Versions
-School of Economic, Political and Policy Sciences
+Erik Jonsson School of Engineering and Computer Science
 Computational and Geospatial Science (BS)
 
-Computational and Geospatial Science is an interdisciplinary field that explores the management, analysis, and application of geospatial data to solve real-world challenges. It focuses on the complexities of location-based data and its integration into various systems and industries. This field combines advanced computational techniques with geospatial principles to address pressing issues across multiple domains.
-
-Applications of computational and geospatial science include web-based mapping services, which provide interactive tools for navigation and location-based services; national security and intelligence operations, supported by organizations such as the National Geospatial-Intelligence Agency; energy planning and management to optimize resources and infrastructure; environmental management to monitor and protect natural ecosystems; military operations requiring spatial intelligence for strategy and logistics; support of statewide and national government agencies such as FEMA or the Census Bureau; and disaster response, where geospatial data is critical for planning, risk assessment, and mitigation efforts.
-
-By leveraging cutting-edge technologies, graduates of the Bachelor of Science in Computational and Geospatial Science will be skilled in handling large-scale geospatial datasets, developing innovative solutions, and contributing to advancements in various industries that depend on spatial information.
+Computational and Geospatial Science focuses on the complexities of geospatial data and its location based-application on the earth surface in various domains Including web mapping services (e.g., Google Maps), national security (e.g., National Geospatial-Intelligence Agency), energy planning and management, environment management, military, and disaster response.
 
 Mission
 
-The mission of Computational and Geospatial Science is to equip students with a strong interdisciplinary foundation that integrates computer science (CS) principles with geospatial information science (GIS) applications. This program aims to produce graduates who are proficient in computational thinking, algorithm design, and software development, while also being adept at leveraging geospatial technologies to solve real-world problems. Students gain expertise in data analysis, spatial data management, and advanced geospatial modeling, preparing them to address complex issues with computational skills in areas which involve geospatial data and location-based information systems. Graduates of the Bachelor of Science in Computational and Geospatial Science program will be uniquely prepared to address complex, location-based challenges that are increasingly important in our interconnected and rapidly changing world.
+Graduates of the Bachelors of Science in Computational and Geospatial Science program will be uniquely prepared to address complex, location-based challenges that are increasingly important in our interconnected and rapidly changing world.
 
 Objectives
 
-The program education objectives will enable our graduates within a few years of graduation to:
+Students within the program will:
 
-Pursue diverse career opportunities in computer science, geospatial information science, or related fields, including roles as industry professionals, educators, researchers, government officials, and entrepreneurs.
-Demonstrate effective teamwork and leadership skills in both professional and interdisciplinary settings, contributing meaningfully to projects in computer science and/or geospatial information science.
-Uphold ethical, socially responsible, and innovative practices that advance industry, academia, and society.
-Engage in lifelong learning and professional growth, successfully adapting to continuous advancements in computational and geospatial technologies.
+Discover how to utilize cutting edge geospatial technologies including satellites, drones, and mobile devices using Geographic Information Systems (GIS), remote sensing, and spatial data science
+Develop advanced programming and computing skills including software development, algorithms, systems architecture, and data structures.
 Bachelor of Science in Computational and Geospatial Science
 
 Degree Requirements (120 semester credit hours)
@@ -50,7 +44,7 @@ Associate Professors: Feng Chen, Lawrence Chung, Jorge A. Cobb, Vibhav Gogate, B
 
 Assistant Professors: Xinya Du, Emily Kyle Fox, Yunhui Guo, Shuang Hao, Rishabh Iyer, Kangkook Jee, Chung Hwan Kim, Jin Kim, Jessica Ouyang, Yapeng Tian, Shiyi Wei, Yu Xiang, Wei Yang
 
-Professors Emeriti: R. Chandrasekaran, Zygmunt Haas, Ivor P. Page, William J. Pervin, Balaji Raghavachari, Ivan Hal Sudborough, Klaus Truemper, Subbarayan Venkatesan, Kang Zhang
+Professors Emeriti: R. Chandrasekaran, Zygmunt Haas, Ivor P. Page, William J. Pervin, Balaji Raghavachari, Ivan Hal Sudborough, Subbarayan Venkatesan, Kang Zhang
 
 Professors of Instruction: Ebru Cankaya, John Cole, Richard DeGroot, Timothy (Tim) Farage, Shyam Karrah, Pushpa Kumar, Nhut Nguyen, Greg Ozbirn, Miguel Razo-Razo, Jeyakesavan (Jey) Veerasamy
 
@@ -206,4 +200,4 @@ The plan must include sufficient upper-division courses to total 45 upper-divisi
 
 2. Incoming students may need to take the necessary 1000- and 2000- level Mathematics courses (e.g., MATH 1314, MATH 1316, and/or MATH 2312) prior to enrolling into MATH 2413 or MATH 2417.
 
-Updated: 2025-09-15 14:42:59 v10.f7892f
+Updated: 2025-09-15 14:42:59 v4.7ee239
