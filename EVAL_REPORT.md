@@ -51,6 +51,129 @@ a phone number that has changed.
 - Parking, dining, the business school's pages and a refresh of the undergraduate catalog are not in the corpus.
 - The quality checks were run with AI assistance and have not been repeated by a second person.
 
+## Retrieval (Role B), 2026-12-02
+
+### Summary
+
+The demo retrieves 5 chunks per question by dense search over Neon
+(512-token chunks with 64 overlap, `text-embedding-3-small`, exact cosine).
+On 102 test questions it ranks a correct document first or near the top
+with nDCG@10 0.749, and the answer is in the first 1,536 tokens of context
+for 78% of questions (84% within 3,072).
+
+Keyword search (BM25) is significantly worse than dense search, about 20
+questions' worth on both headline metrics, so it is not used.
+`text-embedding-3-large` was ahead on all 12 metrics but not significantly
+on the two chosen in advance; the team kept small to avoid re-embedding Neon
+before the demo. No chunk size beat 512/64 significantly.
+
+For the query router, embeddings + logistic regression and zero-shot
+`gpt-4o-mini` both beat a keyword classifier on new questions. The
+remaining gap between them (75% vs 83%) is not significant; the classifier
+adds about 0 ms and `gpt-4o-mini` about half a second.
+
+### How it was measured
+
+- **Questions:** 55 catalog questions with labeled target documents, plus
+  Sahil's 47 web questions (graduate, housing, money, services); W25 is
+  left out because its target page is not in Neon. 102 in total.
+- **Headline metrics, chosen before the runs:**
+  - nDCG@10: how high the correct documents rank;
+  - recall within 1,536 tokens: whether the answer reaches the model in
+    about 3 chunks.
+  - Also reported: MRR@10, Recall@5 and @10, recall within 3,072 tokens,
+    and context precision (the share of the context that comes from a
+    correct document).
+- **Significance:** paired bootstrap 95% intervals and paired
+  randomization tests (10,000 resamples, seed 42), with Holm correction
+  across the comparisons in each family. "Significant" means Holm p < 0.05.
+- **Chunk sizes** were swept on the 212 catalog documents, rebuilt from git
+  (5 sizes × 2 models). The crawled pages exist only as 512/64 chunks in
+  Neon, so chunk size could not be tested on them.
+- **Scripts** (in `backend/scripts/`): `compare_models.py`,
+  `sweep_chunking.py`, `significance.py`, `compare_router.py`. Full write-up
+  in `backend/eval/README.md` sections 9 to 11; locked config in
+  `backend/eval/results/week6_final_config.md`.
+
+### Embedding model and BM25 (102 questions, Neon after the degree split)
+
+| Run | nDCG@10 | Recall within 1,536 tokens | Recall within 3,072 tokens |
+|---|---:|---:|---:|
+| `text-embedding-3-small` (locked) | 0.749 | 0.779 | 0.838 |
+| `text-embedding-3-large` | 0.783 | 0.783 | 0.894 |
+| BM25 | 0.544 | 0.590 | 0.658 |
+
+- **Large vs small:** +3.5 questions' worth on nDCG@10 (Holm p 0.131) and
+  +0.3 on recall within 1,536 tokens (p 0.944), so not significant on
+  either headline metric. On its own, Recall@5 documents is significant
+  (+7.0, p 0.014). Most of large's gain is on catalog questions; on the web
+  groups it is mixed.
+- **BM25 vs small:** -21.0 on nDCG@10 and -19.3 on recall within 1,536
+  tokens (Holm p <= 0.002). Hybrid search is not justified.
+
+### Chunk size (55 catalog questions, after the degree split)
+
+Against 512/64 small, none of the 9 other configurations is significantly
+better on nDCG@10 (0 of 45 pairs differ). 384/48 large leads on both
+headline metrics (+3.3 questions' worth each). Large chunks trade recall for
+precision: 1024/128 has the best context precision but loses recall,
+because only one or two chunks fit in 1,536 tokens. 1024/128 with small is
+significantly worse on recall (Holm p 0.006). The earlier lead of 768/96
+large was partly caused by catalog pages that held two degrees, which Sahil
+split on 2026-12-02.
+
+### Query router
+
+Three routes: academics, housing and general. Trained on 72 labeled
+questions; tested on 18 held-out questions, the 55 eval questions and 48 web
+questions. Four web labels were corrected by hand, and the corrections are
+listed in the script.
+
+| Router | Held-out 18 | Eval 55 | Web 48 | Added latency (p50) |
+|---|---:|---:|---:|---|
+| TF-IDF + logistic regression | 67% | 96% | 54% | ~1 ms |
+| embeddings + logistic regression | 89% | 100% | 75% | ~0 ms if it reuses retrieval's vector |
+| `gpt-4o-mini`, zero-shot | 89% | 100% | 83% | ~490 ms |
+
+On the web questions, both beat TF-IDF (Holm p 0.031 and 0.001), and the
+gap between them is not significant (p 0.214). `gpt-4o-mini` costs about 2
+cents per 1,000 questions, so latency, not cost, separates them.
+
+### Known problems
+
+- **Context precision is about 60% of the best possible:** generation
+  receives chunks from wrong documents next to the right ones. A reranker
+  is the planned fix.
+- **Sibling programs** (BA vs BS, majors with similar names) are the most
+  common ranking miss.
+- **The router classifier sends unfamiliar questions to academics,** the
+  route with the most training examples (40 of 72). `gpt-4o-mini`'s weak
+  spot is housing: it sent 5 of 10 housing web questions to general.
+- **Some eval labels are incomplete.** Sample degree plans (`/example`
+  pages) often answer a question but are not labeled as targets, and Q45
+  has one target although 30 pages mention Fast Track.
+
+### Limits of this evaluation
+
+- **Small samples.** With 102 questions, a gain of about 3 questions
+  cannot be told apart from chance; several hundred questions would be
+  needed. "Not significant" here means "not proven", not "no difference".
+- **Groups are small.** The web groups have 11 or 12 questions each, so
+  one question moves recall by about 8 points.
+- **Retrieval only.** These metrics check whether the right documents
+  arrive, not whether the answer is right. The answer-level check is in
+  the Generation section.
+- **Chunk size was tested on catalog pages only.**
+- **The web questions' routes come from their topic groups,** checked by
+  hand only where all three routers disagreed with them.
+
+### Deployed system
+
+The deployed API must embed questions with the same model as Neon. Until
+Cloud Run is set to `text-embedding-3-small`, every question fails, because
+the stored vectors have 1,536 dimensions and the API sends 3,072. After the
+fix, Sahil's deployed smoke test is the end-to-end check.
+
 ## Generation (Role C), 2026-11-29
 
 ### Summary
