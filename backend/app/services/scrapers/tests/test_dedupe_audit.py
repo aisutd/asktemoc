@@ -65,16 +65,16 @@ def test_missing_chunks_and_embeddings_are_hard_failures(db):
     assert any(x == "no chunks: site/h/empty" for x in hard)
 
 
-def test_near_duplicates_urls_and_short_documents_are_warnings(db):
+def test_a_shared_crawled_url_fails_and_near_duplicates_and_short_documents_warn(db):
     base = words("alpha", 200)
     add(db, "a", "site/h/a", base, "https://www.h.utdallas.edu/a")
     add(db, "b", "site/h/b", base + " plus a short extra sentence", "https://h.utdallas.edu/a/")   # same page, near copy
     add(db, "c", "site/h/c", "tiny page", "https://h.utdallas.edu/c/")
     add(db, "d", "site/h/d", words("delta"), "/Users/me/local/path.txt")
     r = dedupe_audit.audit(db)
-    assert r["hard"] == []
+    assert any("for the same page h.utdallas.edu/a" in h for h in r["hard"])     # two crawled pages, one URL
     w = " | ".join(r["warnings"])
-    assert "near-duplicate" in w and "share the page h.utdallas.edu/a" in w
+    assert "near-duplicate" in w
     assert "short document" in w and "source is not a URL: site/h/d" in w
 
 
@@ -91,3 +91,19 @@ def test_soft_deleted_documents_are_ignored(db):
     db.get(Document, "b").is_deleted = True
     db.commit()
     assert dedupe_audit.audit(db)["hard"] == []
+
+
+def test_retire_hides_a_document_from_the_audit_and_can_be_undone(db):
+    from app.db.models import ScrapeLog
+    from app.services.scrapers import retire
+
+    ScrapeLog.__table__.create(db.get_bind(), checkfirst=True)
+    add(db, "a", "site/h/a", words("same"), "https://h.utdallas.edu/a/")
+    add(db, "b", "site/h/b", words("same"), "https://h.utdallas.edu/b/")
+    assert dedupe_audit.audit(db)["hard"]
+    assert retire.retire(db, ["site/h/b"], "duplicate of site/h/a") == ["site/h/b"]
+    assert dedupe_audit.audit(db)["hard"] == []
+    assert db.query(ScrapeLog).one().detail == "retired: duplicate of site/h/a"
+    assert retire.retire(db, ["site/h/b"], "x") == []                       # already retired: nothing to do
+    assert retire.retire(db, ["site/h/b"], "false alarm", restore=True) == ["site/h/b"]
+    assert dedupe_audit.audit(db)["hard"]

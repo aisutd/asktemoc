@@ -414,3 +414,29 @@ def test_save_raw_leaves_a_web_file_alone_when_only_the_navigation_changed(db, t
     s2 = run(db, f2, only="web/utd_home")
     assert s2.counts["unchanged"] == 1
     assert save_raw(s2.items, None, tmp_path) == 0
+
+
+def test_a_crawled_page_is_skipped_when_its_url_is_already_stored_under_another_document(db):
+    from app.services.scrapers.sitecrawl import Page as SitePage
+
+    # an earlier pipeline stored the page; the crawl extracts the same page differently
+    db.add(Document(id="old", title="web/utd_tuition_rates", source="https://bursar.utdallas.edu/tuition/tuition-rates/",
+                    doc_metadata={"content_hash": "OLD"}))
+    db.add(Chunk(id="old-0", document_id="old", chunk_index=0, text=body("tuition")))
+    db.add(Embedding(id="e-old-0", chunk_id="old-0", vector=[0.1] * 1536, model="m"))
+    db.commit()
+    page = SitePage("https://bursar.utdallas.edu/tuition/tuition-rates/", "https://bursar.utdallas.edu/tuition/tuition-rates/",
+                    "bursar.utdallas.edu", "Tuition Rates", body("newtext"), rescrape.text_hash(body("newtext")), 46)
+    s = rescrape.run_items(db, rescrape.site_items([page]), embed=FakeEmbed())
+    assert s.counts["duplicate"] == 1 and s.counts["new"] == 0
+    assert "same page as stored document web/utd_tuition_rates" in s.items[0].detail
+    assert db.query(Document).count() == 1
+
+
+def test_two_crawled_pages_with_the_same_url_in_one_run_are_stored_once(db):
+    from app.services.scrapers.sitecrawl import Page as SitePage
+
+    a = SitePage("https://h.utdallas.edu/x/", "https://h.utdallas.edu/x/", "h.utdallas.edu", "X", body("one"), rescrape.text_hash(body("one")), 46)
+    b = SitePage("https://www.h.utdallas.edu/x", "https://www.h.utdallas.edu/x/", "h.utdallas.edu", "X", body("two"), rescrape.text_hash(body("two")), 46)
+    s = rescrape.run_items(db, rescrape.site_items([a, b]), embed=FakeEmbed())
+    assert s.counts["new"] == 1 and s.counts["duplicate"] == 1

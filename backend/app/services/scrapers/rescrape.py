@@ -41,7 +41,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, Document, Embedding
-from . import scrape_log
+from . import dedupe, scrape_log
 from .content import (
     clean_markdown,
     is_track_link,
@@ -387,22 +387,26 @@ class Context:
     has_chunks: set
     hash_owner: dict    # content hash -> document id (live documents only)
     chunk_hashes: dict  # normalized chunk hash -> (chunk id, document id, title)
+    url_owner: dict = field(default_factory=dict)   # page identity (dedupe.dedupe_key) -> document id
+    pending: set = field(default_factory=set)       # document ids already claimed by an earlier item in this run
 
 
 def load_context(db: Session) -> Context:
-    docs, hash_owner = {}, {}
+    docs, hash_owner, url_owner = {}, {}, {}
     for d in db.query(Document).all():
         meta = dict(d.doc_metadata or {})
         docs[d.id] = _Doc(bool(d.is_deleted), meta, d.source, d.title)
         if not d.is_deleted and meta.get("content_hash"):
             hash_owner.setdefault(meta["content_hash"], d.id)
+        if not d.is_deleted and (d.source or "").startswith("http"):
+            url_owner.setdefault(dedupe.dedupe_key(d.source), d.id)
     has_chunks = {r[0] for r in db.query(Chunk.document_id).filter(Chunk.is_deleted.isnot(True)).distinct()}
     chunk_hashes = {}
     for c in db.query(Chunk).filter(Chunk.is_deleted.isnot(True)).all():
         owner = docs.get(c.document_id)
         if owner and not owner.deleted:
             chunk_hashes.setdefault(text_hash(c.text), (c.id, c.document_id, owner.title))
-    return Context(docs, has_chunks, hash_owner, chunk_hashes)
+    return Context(docs, has_chunks, hash_owner, chunk_hashes, url_owner)
 
 
 def classify(ctx: Context, item: Item) -> None:
@@ -410,6 +414,9 @@ def classify(ctx: Context, item: Item) -> None:
         item.outcome, item.detail = "failed", item.error
         return
     did = doc_id(item.unit.key)
+    if did in ctx.pending:
+        item.outcome, item.detail = "duplicate", "the same document appears twice in this run"
+        return
     doc = ctx.docs.get(did)
     usable = doc is not None and not doc.deleted and did in ctx.has_chunks
     if usable and doc.meta.get("content_hash") == item.hash:
@@ -419,8 +426,18 @@ def classify(ctx: Context, item: Item) -> None:
     if owner and owner != did:
         item.outcome, item.detail = "duplicate", f"same content as document {owner}"
         return
+    if item.unit.kind == "site":
+        # a crawled page whose URL is already stored under another document (an earlier pipeline's copy of the
+        # same page, extracted differently, so the content hashes differ) must not be added a second time
+        holder = ctx.url_owner.get(dedupe.dedupe_key(item.unit.url))
+        if holder and holder != did:
+            item.outcome, item.detail = "duplicate", f"same page as stored document {ctx.docs[holder].title}"
+            return
     item.outcome = "changed" if doc is not None else "new"
+    ctx.pending.add(did)
     ctx.hash_owner[item.hash] = did  # so an identical page later in this run is a duplicate
+    if item.unit.kind == "site":
+        ctx.url_owner.setdefault(dedupe.dedupe_key(item.unit.url), did)
 
 
 def check_catalog_available(items: list[Item], only: Optional[str], limit: Optional[int]) -> Optional[str]:

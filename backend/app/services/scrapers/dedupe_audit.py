@@ -68,8 +68,10 @@ def audit(db: Session) -> dict:
         else:
             warn.append(f"source is not a URL: {label(did)}")
     for key, titles in urls.items():
-        if len(titles) > 1:
-            warn.append(f"{len(titles)} documents share the page {key}: " + ", ".join(sorted(titles)[:4]))
+        # certificates cut out of one combined catalog page legitimately share its URL; a crawled page sharing a
+        # URL with any other document is a real duplicate
+        if len(titles) > 1 and any(t.startswith(("site/", "web/")) for t in titles):
+            hard.append(f"{len(titles)} documents for the same page {key}: " + ", ".join(sorted(titles)[:4]))
 
     seen: dict[str, set[str]] = defaultdict(set)
     for did, chunks in chunks_by_doc.items():
