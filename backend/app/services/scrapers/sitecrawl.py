@@ -271,9 +271,11 @@ async def discover_from_index(client, host: Host, seeds: Optional[list] = None) 
         host.note(r.status_code)
         if r.status_code != 200:
             continue
+        same_host = lambda h: (h or "").lower().removeprefix("www.") == host.name.lower().removeprefix("www.")  # noqa: E731
         for href in re.findall(r"""href=["']([^"']+)["']""", r.text):
             absolute = urljoin(index_url, href)
-            if re.match(pattern, urlsplit(absolute).path):
+            # only this host: its delay and robots.txt are the ones being honoured
+            if same_host(urlsplit(absolute).hostname) and re.match(pattern, urlsplit(absolute).path):
                 c = canonicalize(absolute)
                 if c:
                     found.setdefault(dedupe.dedupe_key(c), (c, None))
