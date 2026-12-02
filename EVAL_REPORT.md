@@ -1,6 +1,55 @@
 # AskTemoc evaluation report
 
-Other sections (corpus, retrieval) are for their owners to add.
+Other sections (retrieval) are for their owners to add. The corpus section below was written 2026-12-01.
+
+## Corpus (2026-12-01, final state before the demo)
+
+### Summary
+
+The corpus grew from 199 undergraduate catalog documents (plus 3 web pages) to 1,900 live documents and 5,875 chunks: 80 graduate
+catalog pages and 1,618 pages from 32 `*.utdallas.edu` hosts, found from the sites' own sitemaps and fetched with an honest user
+agent that obeys `robots.txt` and crawl delays. Every document is embedded with one model (text-embedding-3-small, 1536). Design
+and reasons: `ARCHITECTURE_DECISIONS.md`.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Documents / chunks | 202 / ~870 | 1,900 / 5,875 |
+| 25 real student questions, answer chain run locally | 11 pass | 22 pass |
+| Retrieval on the 55 labelled questions, dense strict Recall@1 / @5 | 0.639 / n.a. | 0.448 / 0.836 |
+| Expected facts found in the app's answers (56 facts, 21 questions) | 52 | 51 |
+| Duplicate audit | 3 identical overview copies (issue #13, fixed) | 0 hard failures |
+
+### Duplicate control
+
+Nine layers: URL canonicalization, redirect and canonical-link handling, noindex and draft pages, site boilerplate removal, thin
+pages, exact content hash, near-duplicate detection (simhash then Jaccard 0.85), ingest-time guards (hash, URL owner, pending
+batch), and `dedupe_audit`, which fails on identical documents, empty documents, missing embeddings and mixed vector sizes. The
+last ingest dropped 32 pages in these checks and the audit found no identical content. Three warnings are pairs of double-major
+programs whose titles are the same words reversed (Jaccard about 0.96); they are different catalog pages and were kept.
+
+### Spot check
+
+Ten chunks drawn at random (seed 20261201) were compared with their source pages by the share of each chunk's text found on the
+page. Eight were at 98% or more. Two were not: `web/utd_home` (0%: the news block on the home page changed since week 2) and a
+club-sports page (80%). A separate reading of earlier draws by a language model found one error in the reading, not in the
+corpus. The home-page news chunk is stale by design; news is excluded from crawls from now on.
+
+### Eval set
+
+54 of 55 questions have their target documents present and their expected facts in both the stored text and the live page. Q55
+(Bursar email and hours) is on the live site but the crawler's copy of the tuition page has no footer; the footer text was fetched
+separately and matches. Source-site issues found (the corpus copies them): a financial-aid deadline from January 2026 still
+posted, two pages that disagree on a refund rule, a tuition table cell that differs from the surrounding text, a crisis page with
+a phone number that has changed.
+
+### What this does not show
+
+- Recall on the labelled set fell as the corpus grew nine times; the labels name one page per question and many near-topic pages
+  now compete. The answer check, not rank, is the measure used.
+- Two catalog credit-hour questions and "What is the Bursar's Office email address?" still fail in the chain; the first two do not
+  match their expected fact, the third retrieves the wrong page.
+- Parking, dining, the business school's pages and a refresh of the undergraduate catalog are not in the corpus.
+- The quality checks were run with AI assistance and have not been repeated by a second person.
 
 ## Generation (Role C), 2026-11-29
 
