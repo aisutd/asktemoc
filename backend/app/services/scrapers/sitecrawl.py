@@ -496,7 +496,7 @@ def append_manifest(out: Path, rec: dict) -> None:
 
 _PERSONAL_EMAIL = re.compile(r"[\w.+-]+@(?:gmail|yahoo|hotmail|outlook|icloud|aol|live|msn|proton(?:mail)?)\.[a-z.]+", re.I)
 _PLACEHOLDER_PHONE = re.compile(r"\b555[-. ]555[-. ]5555\b")
-_TEMPLATE_LINES = re.compile(r"^(?:bugz|FACG>.*|Updated:\s*\d{4}-\d{2}-\d{2}.*)[ \t]*$", re.M)
+_TEMPLATE_LINES = re.compile(r"^(?:bugz|FACG>.*|Updated:\s*\d{4}-\d{2}-\d{2}.*|#{1,6}\s*(?:On This Page|Related Pages))[ \t]*$", re.M)
 
 
 def clean_text(text: str) -> str:

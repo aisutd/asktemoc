@@ -368,11 +368,12 @@ def test_extract_main_keeps_contact_cards_and_link_targets():
 
 
 def test_clean_text_removes_template_junk_and_personal_contacts_but_keeps_utd_ones():
-    raw = ("Program\n\nbugz\nFACG> ah-visual-and-performing-arts-phd\nUpdated: 2025-08-04 08:26:12 v12.c30585\n"
+    raw = ("Program\n\n### On This Page\n### Related Pages\nbugz\nFACG> ah-visual-and-performing-arts-phd\nUpdated: 2025-08-04 08:26:12 v12.c30585\n"
            "Library (text with tooltip) hours\nEmail jane.doe@utdallas.edu or the club at club2026@gmail.com\n"
            "Sample row | xyz@gmail.com 555-555-5555 | Call 972-883-2612")
     out = sitecrawl.clean_text(raw)
     assert "bugz" not in out and "FACG>" not in out and "Updated:" not in out and "tooltip" not in out
+    assert "On This Page" not in out and "Related Pages" not in out
     assert "club2026@gmail.com" not in out and "[personal email omitted]" in out and "555-555-5555" not in out
     assert "jane.doe@utdallas.edu" in out and "972-883-2612" in out
 
