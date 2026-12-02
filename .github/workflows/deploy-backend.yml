@@ -43,11 +43,13 @@ jobs:
         run: pip install -r deploy/requirements-deploy.txt
 
       # The container installs exactly these requirements, so if the app
-      # cannot import here it cannot start on Cloud Run either. No env vars
-      # are set, matching a fresh container before secrets load.
+      # cannot import here it cannot start on Cloud Run either. Only
+      # DATABASE_URL is set, because Settings requires it at import; it is a
+      # placeholder and nothing connects to it (the engine connects lazily).
       - name: Import the app
         env:
           PYTHONPATH: .
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
         run: python -c "import app.main as m; print(f'app.main imported, {len(m.app.routes)} routes')"
 
   deploy:
