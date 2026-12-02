@@ -1,0 +1,122 @@
+set,id,query,label,tfidf,embed_lr,gpt,gpt_raw
+frozen 18,c007,can i double major in bio and criminology and what would i take,academics,academics,academics,academics,academics
+frozen 18,c011,what do you take in the molecular bio and healthcare management double major,academics,academics,academics,academics,academics
+frozen 18,c015,holocaust and genocide studies certificate requirements,academics,academics,academics,academics,academics
+frozen 18,c020,music concentration requirements in visual and performing arts,academics,academics,academics,academics,academics
+frozen 18,c023,philosophy major requirements,academics,academics,academics,academics,academics
+frozen 18,c027,GIS degree requirements,academics,academics,academics,academics,academics
+frozen 18,s001,how do i apply for on-campus housing,housing,general,housing,housing,housing
+frozen 18,s007,can i pick my roommate,housing,general,housing,housing,housing
+frozen 18,s017,are there living learning communities for engineering students,housing,academics,academics,housing,housing
+frozen 18,s019,my comet card wont open my residence hall door,housing,general,housing,housing,housing
+frozen 18,s028,how do i declare a minor,academics,academics,academics,academics,academics
+frozen 18,s032,deadline to apply for graduation,academics,academics,academics,general,general
+frozen 18,s036,what happens if im reported for academic dishonesty,academics,academics,academics,academics,academics
+frozen 18,s040,minimum gpa to stay in the cs major,academics,academics,academics,academics,academics
+frozen 18,s045,lost my comet card,general,general,general,general,general
+frozen 18,s047,Can financial aid pay for my dorm?,general,general,housing,general,general
+frozen 18,s048,counseling center walk in hours,general,academics,general,general,general
+frozen 18,s055,write me a poem about cats,general,academics,general,general,general
+eval 55,Q1,What are the core requirements for the BS in Computer Science at UTD?,academics,academics,academics,academics,academics
+eval 55,Q2,How many total credit hours are required to complete the BS in Computer Science?,academics,academics,academics,academics,academics
+eval 55,Q3,What math courses are required for the BS in Electrical Engineering?,academics,academics,academics,academics,academics
+eval 55,Q4,What is the Certificate in Quantum Information and what courses does it require?,academics,academics,academics,academics,academics
+eval 55,Q5,What are the requirements for the BS in Biology and Healthcare Management double major?,academics,academics,academics,academics,academics
+eval 55,Q6,What courses are listed under the Certificate in Intercultural Communication?,academics,academics,academics,academics,academics
+eval 55,Q7,"What does the Certificate in Military Science Leadership require, and who is eligible?",academics,academics,academics,academics,academics
+eval 55,Q8,What courses make up the Certificate in Applied Experience Design and Research?,academics,academics,academics,academics,academics
+eval 55,Q9,What are the upper-division elective options for the BS in Computer Science?,academics,academics,academics,academics,academics
+eval 55,Q10,What are the requirements for the standalone BS in Healthcare Management at UTD?,academics,academics,academics,academics,academics
+eval 55,Q11,What science or lab courses are required in the BS in Electrical Engineering?,academics,academics,academics,academics,academics
+eval 55,Q12,What courses are required for the BS in Accounting at UTD?,academics,academics,academics,academics,academics
+eval 55,Q13,"What certificates at UTD focus on communication, design, or user experience?",academics,academics,academics,academics,academics
+eval 55,Q14,What is the difference in core requirements between a BS in Computer Science and a BS in Electrical Engineering at UTD?,academics,academics,academics,academics,academics
+eval 55,Q15,What are the course requirements for the BA in Animation and Games at UTD?,academics,academics,academics,academics,academics
+eval 55,Q16,What does the BS in Business Analytics and Artificial Intelligence require?,academics,academics,academics,academics,academics
+eval 55,Q17,What courses are required for the BS in Cybersecurity and Risk Management?,academics,academics,academics,academics,academics
+eval 55,Q18,How do the core requirements for the BS in Software Engineering compare to those for the BS in Computer Science?,academics,academics,academics,academics,academics
+eval 55,Q19,What are the requirements for the Certificate in Cyber Defense?,academics,academics,academics,academics,academics
+eval 55,Q20,What courses does the BS in Biomedical Engineering require?,academics,academics,academics,academics,academics
+eval 55,Q21,What is required for the BS in Neuroscience at UTD?,academics,academics,academics,academics,academics
+eval 55,Q22,How do the requirements differ between the BA in Economics and the BS in Finance and Economics double major?,academics,academics,academics,academics,academics
+eval 55,Q23,What courses make up the Certificate in Data Science?,academics,academics,academics,academics,academics
+eval 55,Q24,What are the requirements for the BS in Mechanical Engineering?,academics,academics,academics,academics,academics
+eval 55,Q25,What programs at UTD focus on sustainability or environmental topics?,academics,academics,academics,academics,academics
+eval 55,Q26,What is the BS in Marketing and what courses does it require?,academics,academics,academics,academics,academics
+eval 55,Q27,What are the requirements for the Certificate in Innovation and Entrepreneurship?,academics,academics,academics,academics,academics
+eval 55,Q28,"Does UTD have a pre-law program or certificate, and what does it cover?",academics,academics,academics,academics,academics
+eval 55,Q29,What are the requirements for the BA in Visual and Performing Arts — Film concentration?,academics,academics,academics,academics,academics
+eval 55,Q30,What programs at UTD combine business with another discipline as a prescribed double major?,academics,academics,academics,academics,academics
+eval 55,Q31,What does UT Dallas require to become a certified teacher through the BA in Education with 7-12 Social Studies (History)?,academics,academics,academics,academics,academics
+eval 55,Q32,What is the BS in Healthcare Studies and what courses does it require?,academics,academics,academics,academics,academics
+eval 55,Q33,Which Society of Actuaries exams does the BS in Actuarial Science prepare students to take?,academics,academics,academics,academics,academics
+eval 55,Q34,Which calculus and general chemistry courses are required for the BS in Biochemistry?,academics,academics,academics,academics,academics
+eval 55,Q35,"What geology courses does the BS in Geosciences require, and what careers does it lead to?",academics,academics,academics,academics,academics
+eval 55,Q36,How do the requirements for the BA in Biology differ from the BS in Molecular Biology?,academics,academics,academics,academics,academics
+eval 55,Q37,What career paths does the BA in Criminology prepare students for?,academics,academics,academics,academics,academics
+eval 55,Q38,What is the difference between the BS in Public Policy and the BS in Public Affairs?,academics,academics,academics,academics,academics
+eval 55,Q39,What is the Certificate in Compassionate Law Enforcement Active Response (CLEAR) and how many credit hours is it?,academics,academics,academics,academics,academics
+eval 55,Q40,What are the requirements for the Music concentration in the BA in Visual and Performing Arts?,academics,academics,academics,academics,academics
+eval 55,Q41,"What concentrations does the BA in Literature offer, and what does the Creative Writing concentration require?",academics,academics,academics,academics,academics
+eval 55,Q42,What are the degree requirements for the BA in History?,academics,academics,academics,academics,academics
+eval 55,Q43,What does the sample four-year degree plan for the BS in Psychology look like for the first fall semester?,academics,academics,academics,academics,academics
+eval 55,Q44,What does the sample four-year degree plan for the BS in Computer Science look like for the first year?,academics,academics,academics,academics,academics
+eval 55,Q45,Which undergraduate programs at UTD have a Fast Track option?,academics,academics,academics,academics,academics
+eval 55,Q46,How many credit hours and how many core curriculum hours does the BA in Education with EC-6 Core Subjects require?,academics,academics,academics,academics,academics
+eval 55,Q47,What are the degree requirements for the BS in Education with a 4-8 Mathematics focus?,academics,academics,academics,academics,academics
+eval 55,Q48,"How does the BA in Education 4-8 English, Language Arts and Reading (ELAR) differ from the 4-8 Social Studies track?",academics,academics,academics,academics,academics
+eval 55,Q49,"What are the two routes to teacher certification at UT Dallas, and which schools run them?",academics,academics,academics,academics,academics
+eval 55,Q50,What does the sample four-year degree plan for the BS in Education 4-8 Science look like?,academics,academics,academics,academics,academics
+eval 55,Q51,What is the difference between the BA in Education 4-8 Science and the BS in Education 4-8 Science?,academics,academics,academics,academics,academics
+eval 55,Q52,How much more per semester credit hour do Oklahoma residents pay than the Texas resident tuition rate?,general,general,general,general,general
+eval 55,Q53,Which terms do the 2026-2027 variable tuition plan rates apply to?,general,academics,general,general,general
+eval 55,Q54,"What are the two paths for teacher certification listed on UT Dallas's academics page, and who is each for?",academics,academics,academics,academics,academics
+eval 55,Q55,What is the Bursar Office's email address and what are its office hours?,general,academics,general,general,general
+web 48,W1,how many credit hours do i need for the MS in computer science at utd if i do the non-thesis route,academics,academics,academics,academics,academics
+web 48,W2,whats the min gpa for the cs masters,academics,academics,academics,academics,academics
+web 48,W3,How many credit hours is the AuD program?,academics,academics,academics,academics,academics
+web 48,W4,does audiology need GRE scores to get in,academics,academics,academics,academics,academics
+web 48,W5,Do full-time funded MSEE students have to do a thesis?,academics,academics,academics,academics,academics
+web 48,W6,how many semester hours total for the ATEC PhD after a master's?,academics,academics,academics,academics,academics
+web 48,W7,cant i do gmat insted of gre for the econ phd?,academics,academics,academics,academics,academics
+web 48,W8,I already have a master's. How many more credits for the public affairs PhD at UTD?,academics,academics,academics,academics,academics
+web 48,W9,"If I fail the public affairs PhD qualifying exam, do I get to retake it?",academics,academics,academics,academics,academics
+web 48,W10,wat file format does my dissertation have to be in,academics,housing,academics,general,general
+web 48,W11,"I want to defend in January 2027, when do i have to submit my dissertation by?",academics,housing,academics,academics,academics
+web 48,W12,Is the interaction design master's in ATEC open for applications?,academics,academics,academics,academics,academics
+web 48,W13,How much does a 3 bedroom suite cost per semester at University Commons?,housing,general,housing,housing,housing
+web 48,W14,who do i call if theres an emergency maintenance issue in my apartment,housing,housing,housing,housing,housing
+web 48,W15,Is renters insurance required to live in university housing?,housing,housing,housing,housing,housing
+web 48,W16,can i bring my car to campus if i live in the apartments? do i need a parkng pass,housing,housing,housing,housing,housing
+web 48,W17,Is there a minimum stay for summer guest housing?,housing,housing,housing,housing,housing
+web 48,W18,What does the Student Fee Advisory Committee actually do?,housing,academics,general,general,general
+web 48,W19,Do you know if I can get a Dean's Certification for grad school applications? how long does it take,housing,academics,academics,general,general
+web 48,W20,whats the penalty for not reporting hazing that i know about,housing,academics,general,general,general
+web 48,W21,cn i report hazing anonymusly or do they need my name,general,general,general,general,general
+web 48,W22,What's the phone number for a TDC certification advisor if I'm an undergrad?,housing,academics,academics,general,general
+web 48,W23,what gpa do i need to get officially admitted to the teacher cert program as an undergrad,academics,academics,academics,academics,academics
+web 48,W24,Does UTeach Dallas send my paperwork to the state after I finish? do I have to do anything?,housing,academics,academics,general,general
+web 48,W25,Do business (JSOM) undergrad classes cost extra on top of regular tuition?,general,general,academics,general,general
+web 48,W26,if i drop one class do i get money back? when do i have to drop by,general,academics,academics,general,general
+web 48,W27,Can my parent pay my tuition on EZPay for me?,general,general,general,general,general
+web 48,W28,wat happens if i dont pay my tuition by the due date?,general,general,general,general,general
+web 48,W29,does dropping a class after census day show up as a W on my transcipt?,general,general,academics,academics,academics
+web 48,W30,How do I register for a class that needs an instructor permission number?,general,academics,academics,academics,academics
+web 48,W31,When are the fall 2026 final exams?,general,academics,academics,general,general
+web 48,W32,What's the application fee for freshman applying through Common App?,general,academics,general,general,general
+web 48,W33,"I'm from India, do I still need to take the TOEFL?",general,academics,academics,general,general
+web 48,W34,waht is the ISSS fee for international students and when is it charged?,general,housing,general,general,general
+web 48,W35,How early should I submit my FAFSA before the financial aid priority deadline?,general,general,general,general,general
+web 48,W36,How many hours do I need to be enrolled in for my financial aid to disburse?,general,general,general,general,general
+web 48,W37,Do I have to pay for TimelyCare? I'm broke lol,general,academics,general,general,general
+web 48,W38,"Is there someone I can talk to right now if I'm in a personal crisis, even at night?",general,housing,general,general,general
+web 48,W39,Who do I call if I see a crime happening right now on campus?,general,general,general,general,general
+web 48,W40,My parents want to get the UTD emergency text alerts. How do they sign up?,general,academics,general,general,general
+web 48,W41,Is there a free place on campus to get a headshot for LinkedIn?,general,housing,general,general,general
+web 48,W42,do i need to make a new account for 12twenty? im a current student,general,academics,academics,general,general
+web 48,W43,How long can I reserve a study room in the library for?,general,academics,general,general,general
+web 48,W44,where do i pay my library fine,general,general,general,general,general
+web 48,W45,Where can I get in-person tech help on campus when my laptop breaks?,general,general,general,general,general
+web 48,W46,what does a NetID look like? mine starts with dal i think,general,academics,general,general,general
+web 48,W47,Do I need to reserve the outdoor sand volleyball courts or can I just show up?,general,academics,general,general,general
+web 48,W48,what GPA do I need for liberal arts honors?,academics,academics,academics,academics,academics
