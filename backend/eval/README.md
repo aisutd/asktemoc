@@ -1,6 +1,8 @@
-# Retrieval evaluation: Weeks 4 to 6
+=# Retrieval evaluation: Weeks 4 to 8
 
-Owner: Sal (role B, retrieval and its metrics). Branch: `feat/retrieval-router-v2` (draft PR #20).
+Owner: Sal (role B, retrieval and its metrics). Branch: `feat/router-week6`,
+cut from main on 2026-12-02 after #28 (`feat/retrieval-weeks-6-8`) and #29
+(the degree split) were merged.
 
 This file records what was done on this branch, in order, with the results, so
 anyone can follow it and reproduce every number. Newest results are at the
@@ -18,10 +20,12 @@ add a dated entry to the log at the end.
 7. [Context precision](#7-context-precision)
 8. [Where retrieval loses context precision](#8-where-retrieval-loses-context-precision)
 9. [Week 5: chunk-size and embedding sweep](#9-week-5-chunk-size-and-embedding-sweep)
-10. [Decisions so far](#10-decisions-so-far)
-11. [Open issues for the team](#11-open-issues-for-the-team)
-12. [Next steps](#12-next-steps)
-13. [Log](#13-log)
+10. [Full-corpus model comparison (Dec 1)](#10-full-corpus-model-comparison-dec-1)
+11. [Query router (Weeks 5 and 6)](#11-query-router-weeks-5-and-6)
+12. [Decisions so far](#12-decisions-so-far)
+13. [Open issues for the team](#13-open-issues-for-the-team)
+14. [Next steps](#14-next-steps)
+15. [Log](#15-log)
 
 ## 1. Where this branch comes from
 
@@ -31,7 +35,9 @@ add a dated entry to the log at the end.
 | `feat/query-router` | Sal | Week 3 review (`eval/results/week3_review.md`) and query-router batch 1 (`router/data/labels_batch1.csv`, 90 rows, 18 frozen test rows). This completed Week 4. |
 | `fix/corpus-dedupe-and-sources` | Sahil | `corpus_prep.py`, `embed_pipeline.py`, 55 eval questions (`eval_questions.md`), after-dedupe eval (`analysis/retrieval_eval_after_dedupe.md`) |
 | `feat/week5-retrieval-router` | Sal | `feat/query-router` + Sahil's fix and the start of Week 5. Superseded: it branched from an April main and conflicted with main in about 600 files. |
-| **`feat/retrieval-router-v2`** | Sal | This branch, draft PR #20: the retrieval, eval and router work ported onto Sahil's #17 (which reads the corpus from `backend/app/services/data`). Replaces the closed PRs #5, #7 and #10. Merge after #17. |
+| `feat/retrieval-router-v2` | Sal | This branch, draft PR #20: the retrieval, eval and router work ported onto Sahil's #17 (which reads the corpus from `backend/app/services/data`). Replaces the closed PRs #5, #7 and #10. Merged to main 2026-12-01. |
+| `feat/retrieval-weeks-6-8` | Sal | The full-corpus model comparison (section 10). Merged to main as #28 on 2026-12-02. |
+| **`feat/router-week6`** | Sal | This branch: the router comparison (section 11), the sweep rerun after the degree split (section 9) and the model rerun (section 10). |
 
 Sahil's fix split each school's combined certificates page into one document
 per certificate and merged the three identical catalog index pages into one
@@ -47,7 +53,7 @@ Work outside OneDrive (git and OneDrive fight over line endings and lock files).
 cd C:\dev
 git clone https://github.com/aisutd/asktemoc.git
 cd asktemoc
-git checkout feat/retrieval-router-v2
+git checkout feat/router-week6
 cd backend
 py -3.11 -m venv .venv
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned   # once, so Activate.ps1 can run
@@ -446,6 +452,10 @@ PR #17.
 
 ### Decision: 768/96 with `text-embedding-3-large` (provisional)
 
+> **Superseded on 2026-12-01 by section 10.** This held on the catalog-only
+> corpus. On the full corpus only the model could be tested, and the
+> recommendation is now 512/64 large, with 768/96 re-tested after the demo.
+
 - **Model: large.** It improved ranking at every chunk size, and the cost per
   query is negligible (a question is about 15 tokens).
 - **Chunk size: 768/96.** Among the statistically tied large configs it is the
@@ -481,29 +491,355 @@ Files: `eval/results/sweep_2026-11-29.{md,csv}` and
 `eval/results/significance_sweep_2026-11-29.md`. Embedding all ten configs
 cost about 30 cents in total.
 
-## 10. Decisions so far
+
+### Rerun after the degree split (2026-12-02)
+
+Sahil's #29 split the nine catalog pages that held two degrees (seven BA
+pages that held the BS, and two education pages that held the UTeach
+option) into one document per degree, in `corpus_prep.py` and in Neon
+(`docs/corpus-week6-8/degree_split.md`). The local corpus went from 203 to
+212 documents. The sweep and significance test were rerun as planned.
+
+Against 512/64 small (55 questions, q = change in questions):
+
+| Config | nDCG@10 | R@1536tok | CP@1536tok | nDCG on Nov 29 |
+|---|---:|---:|---:|---:|
+| 384/48 large | +3.3 q | +3.3 q | -1.7 q | +2.3 q |
+| 768/96 large | +2.0 q | -0.7 q | +5.2 q | +3.7 q |
+| 1024/128 large | +2.5 q | -5.5 q | +10.4 q | +4.4 q |
+| 512/64 large | +1.0 q | +1.7 q | +1.7 q | +1.9 q |
+| 256/32 large | +1.2 q | +4.0 q | -4.3 q | +1.7 q |
+
+- **768/96 large lost its lead.** Part of it came from the combined pages.
+  384/48 large is now best on both headline metrics.
+- **Still no winner.** 0 of 45 pairs differ significantly on nDCG@10 after
+  Holm. On recall within 1,536 tokens, the significant differences are
+  1024/128 small losing to most configs and 256/32 small beating 768/96
+  small. 384/48 large's nDCG interval only just clears zero
+  ([+0.004, +0.118]) and its Holm p is 0.390; with ten configs the top one
+  is partly luck.
+- **1024/128 has the best context precision but loses recall.** Only one
+  or two of its chunks fit in 1,536 tokens, so it scores well when the
+  first chunk is right and misses whatever the question needed beyond it
+  (large: -5.5 q, interval [-0.197, -0.003]). Nithin found that too little
+  context makes the model invent numbers, so recall comes first.
+- **Large's edge on catalog shrank** (nDCG +1.0 q at 512/64, from +1.9 q).
+  Section 10's full-corpus test is the stronger evidence for the model.
+- **Neon check: CHECK, expected.** It compares local search over Neon
+  against the Nov 18 run (874 catalog chunks), but Neon now holds 5,880
+  chunks including the crawled pages, which compete for the top ranks. The
+  check needs to filter Neon to catalog documents before it can validate
+  anything again.
+
+**Decision.** Unchanged for the demo: 512/64, as stored in Neon. After the
+demo, **384/48 large replaces 768/96** as the config to test on the full
+corpus. Five 384-token chunks are about 1,920 tokens instead of 2,560,
+which suits Nithin's cost finding, but it needs his answer-level check
+because of the too-little-context risk.
+
+Files: `eval/results/sweep_2026-12-02.{md,csv}`,
+`eval/results/significance_sweep_2026-12-02.md`.
+
+
+## 10. Full-corpus model comparison (Dec 1)
+
+### Why this test
+
+Section 9 ran on the 202 catalog documents only. Since then Sahil's PRs #18
+and #27 crawled UTD's other sites (graduate school, housing, bursar and financial
+aid, student services) into Neon, and #25 synced Neon's catalog text into git.
+Neon now holds **5,875 chunks from about 1,900 documents**, all at 512/64 with
+`text-embedding-3-small`, and Sahil added 48 web questions
+(`eval/web_questions.json`). The model finding had to be checked on the corpus
+the demo actually uses. Two more things made it urgent the night before the
+demo:
+
+- **Nithin's generation results** (PRs #21, #22). With 3, 5 or 8 chunks the
+  answers contain the same expected facts. Fewer chunks make the model invent
+  credit-hour numbers; more chunks slightly hurt citations (87% correct at
+  k=5, 81% at k=8) and cost about 40% more. He locked k=5, temperature 0,
+  top_p 1. So recall matters, and so does context size.
+- **The deployed API is broken.** Cloud Run embeds questions with a
+  3,072-dimension model (large) while Neon holds 1,536-dimension vectors
+  (small), so every question fails (0 of 25 in Sahil's smoke test). Whatever
+  we choose, the API and Neon must use the same model.
+
+### What was tested
+
+`scripts/compare_models.py` reads Neon's chunks as stored (512/64), embeds them
+a second time with large on this machine (cached in `backend/.cache/`, nothing
+is written to Neon), and runs three retrievers over the same chunks:
+
+| Run | What it is |
+|---|---|
+| small | `text-embedding-3-small`, what production uses today |
+| large | `text-embedding-3-large`, same chunks |
+| bm25 | keyword search (rank_bm25), same chunks |
+
+Questions: the 55 catalog questions plus the 48 web questions, minus W25
+(its target page is not in Neon), so **102 questions** in five groups:
+catalog 55, graduate 12, housing 12, money 11, services 12. Metrics, pool size
+(top 50 chunks) and token budgets are the same as section 9. Significance uses
+`scripts/significance.py` (paired bootstrap, randomization test, Holm), with
+the same pre-registered headline metrics: nDCG@10 and recall within 1,536
+tokens.
+
+**Why chunk size was not tested.** The sweep rebuilds each document from the
+files in git and cuts it at every size. The crawled pages only exist in Neon,
+already cut at 512/64, so there is nothing to re-cut. Testing 768/96 on this
+corpus needs the documents reassembled from Neon's chunks first (Sahil has
+code for that).
+
+### Results
+
+All 102 questions (change against small, in questions' worth):
+
+| Run | nDCG@10 | MRR@10 | R@1536tok | CP@1536tok | R@3072tok |
+|---|---:|---:|---:|---:|---:|
+| small | 0.752 | 0.707 | 0.779 | 0.389 | 0.843 |
+| large | 0.789 (+3.8 q) | 0.749 (+4.3 q) | 0.788 (+0.8 q) | 0.398 (+0.9 q) | 0.899 (+5.7 q) |
+| bm25 | 0.544 (-21.2 q) | 0.484 (-22.8 q) | 0.600 (-18.3 q) | 0.237 (-15.6 q) | 0.658 (-18.8 q) |
+
+By group, nDCG@10 and recall within 1,536 tokens, large minus small:
+
+| Group | n | nDCG@10 | R@1536tok | R@3072tok |
+|---|---:|---:|---:|---:|
+| catalog | 55 | +3.3 q | +2.8 q | +2.7 q |
+| graduate | 12 | +0.6 q | +1.0 q | +1.0 q |
+| housing | 12 | -0.4 q | -1.0 q | 0.0 q |
+| money | 11 | -0.4 q | -1.0 q | +1.0 q |
+| services | 12 | +0.6 q | -1.0 q | +1.0 q |
+
+### Significance
+
+- **Large vs small, headline metrics: not significant.** nDCG@10 +0.037
+  (+3.8 q), 95% interval [-0.006, +0.080], Holm p = 0.106, 27 wins, 17 losses,
+  58 ties. Recall within 1,536 tokens +0.008 (+0.8 q), Holm p = 0.835, 8 / 9 /
+  85.
+- **Large vs small, other metrics: every one moves in large's favour, none
+  against.** Recall@5 documents (+7.5 q, p = 0.006), recall within 3,072 tokens
+  (+5.7 q, p = 0.048) and context precision within 3,072 tokens (+3.0 q,
+  p = 0.030) are significant on their own. They were not pre-registered as
+  headline metrics, so they support the direction rather than decide it.
+- **BM25 is significantly worse than dense** on both headline metrics:
+  nDCG@10 -21.2 q, recall within 1,536 tokens -18.3 q, Holm p <= 0.002. It wins
+  only on a handful of services questions. This answers the Week 7
+  BM25-vs-dense question and makes hybrid search a low priority.
+
+### What it means
+
+- Large's gain on the full corpus comes almost entirely from the **catalog**
+  questions, the same place section 9 found it. On the web groups it is mixed:
+  one question lost at 1,536 tokens in housing, money and services, which
+  large wins back at 3,072. With 11 or 12 questions per group, one question is
+  8 to 9 points of recall, so these groups cannot separate the models yet.
+- By the rule agreed before the run (switch if large is at least as good on
+  the headline metrics and better on most others), the answer is **switch to
+  512/64 large**, but it is a weak-to-moderate case, not a significant win.
+- **768/96 large** was the strongest config on the catalog-only corpus but is
+  untested here. Five 768-token chunks are also about 50% more context than
+  five 512-token chunks, which runs against Nithin's cost finding. It is a
+  post-demo experiment. (After the degree split, 384/48 large took its place
+  as the post-demo candidate; see section 9's rerun.)
+
+### Recommendation for the demo
+
+Two options, both valid. The team decides at integration.
+
+| | A. Switch Neon to large (recommended) | B. Stay on small |
+|---|---|---|
+| Retrieval quality | slightly better, mainly on catalog | today's baseline |
+| Fixes the deployed API | yes, Cloud Run already embeds with large | needs `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` on Cloud Run |
+| Work | Sahil re-embeds Neon (about 35 cents); Sahil reruns his audit and smoke test; Sal reruns `compare_models.py` against the new Neon | one environment variable (Davis) |
+| Risk the night before | moderate: a full re-embed | lowest |
+| Index note | 3,072 dimensions is above pgvector's 2,000 limit for HNSW and IVFFlat; exact search is fine at this size, `halfvec` later | none |
+
+Report wording: "On the catalog-only corpus the top large configs are
+statistically tied; after the degree split, 384/48 large leads on both
+headline metrics. Chunk size could not be tested on the full corpus, so the
+recommendation is 512/64 large, with 384/48 large tested on the full corpus
+after the demo."
+
+### Reproduce
+
+From `backend`, with `NEON_DATABASE_URL` in `.env` (read-only):
+
+```powershell
+python scripts/compare_models.py            # add --no-bm25 to skip BM25
+python scripts/significance.py eval/results/models_neon_2026-12-01.csv
+```
+
+Files: `eval/results/models_neon_2026-12-01.{md,csv}` and
+`eval/results/significance_models_neon_2026-12-01.md`. Embedding Neon's chunks
+with large cost about 35 cents; reruns are free from the cache.
+
+### Rerun after the degree split (2026-12-02)
+
+After Sahil's #29, Neon holds 5,880 chunks from 1,909 documents. Same 102
+questions (W25 still left out). This doubles as the Week 7 final retrieval
+regression test, since it runs on the corpus the demo uses.
+
+| Large vs small, 102 questions | Dec 1 | Dec 2 |
+|---|---|---|
+| nDCG@10 (headline) | +3.8 q, Holm p 0.106 | +3.5 q, Holm p 0.131 |
+| Recall within 1,536 tokens (headline) | +0.8 q, p 0.835 | +0.3 q, p 0.944 |
+| Recall@5 documents | +7.5 q, p 0.006 * | +7.0 q, p 0.014 * |
+| Recall within 3,072 tokens | +5.7 q, p 0.048 * | +5.7 q, p 0.054 |
+| Context precision within 3,072 tokens | +3.0 q, p 0.030 * | +2.9 q, p 0.040 * |
+| BM25 vs small, nDCG@10 | -21.2 q * | -21.0 q * |
+
+- The web groups are identical to Dec 1; the split only touched catalog
+  pages. On catalog, large leads by +2.9 q on nDCG@10 and +2.3 q on recall
+  within 1,536 tokens.
+- Large is ahead on all 12 metrics and behind on none, and the headline
+  metrics are still not significant. Recall within 3,072 tokens kept the
+  same +5.7 q but moved from p 0.048 to 0.054: 0.05 is a line, not a cliff.
+- BM25 is still significantly worse on both headline metrics.
+- The recommendation (option A or B) is unchanged. On 2026-12-02 the team
+  chose **option B, small**, for the least friction before the demo.
+
+Files: `eval/results/models_neon_2026-12-02.{md,csv}`,
+`eval/results/significance_models_neon_2026-12-02.md`.
+
+## 11. Query router (Weeks 5 and 6)
+
+The router picks one of three routes for each question before retrieval:
+**academics**, **housing** or **general**.
+
+### Data
+
+- **Training:** batch 1's 72 train rows (40 academics, 16 housing,
+  16 general). Batch 2 was not labeled; it is left for after the demo.
+- **Test sets:**
+  - batch 1's 18 frozen rows (10 / 4 / 4): same style as training;
+  - the 55 eval questions in `router/data/eval_set_check.csv` (52
+    academics, 3 general): the questions retrieval is graded on;
+  - Sahil's 48 web questions: new topics and phrasing, labeled from his
+    groups (graduate to academics, housing to housing, money and services
+    to general).
+- **Hand check of the web labels.** After the first run, the questions
+  where all three routers agreed against the mapped label were checked by
+  hand (`LABEL_OVERRIDES` in the script):
+  - W21 (reporting hazing) changed to general: it belongs to the Dean of
+    Students, not housing.
+  - W23 (teacher certification GPA) and W48 (liberal arts honors GPA)
+    changed to academics.
+  - W30 (registering with an instructor permission number) was kept as
+    general under the registration tiebreaker below, although all three
+    routers say academics.
+  - Final web labels: 14 academics, 10 housing, 24 general.
+
+### Routers
+
+1. **TF-IDF + logistic regression:** words and two-word phrases; the
+   keyword baseline.
+2. **Embeddings + logistic regression:** `text-embedding-3-small` vectors;
+   the router classifier.
+3. **`gpt-4o-mini` zero-shot:** the three routes described in one prompt,
+   temperature 0, no examples; the prompted baseline.
+
+Both classifiers use `class_weight="balanced"` and default settings, with
+no tuning.
+
+### Results
+
+| Router | Frozen 18 | Eval 55 | Web 48 | Latency p50 (p95) |
+|---|---:|---:|---:|---|
+| TF-IDF + LR | 0.667 | 0.964 | 0.542 | 1 ms (2 ms) |
+| embeddings + LR | 0.889 | 1.000 | 0.750 | 0.2 ms, plus a 219 ms (582 ms) embedding call unless it reuses retrieval's vector |
+| `gpt-4o-mini` | 0.889 | 1.000 | 0.833 | 491 ms (657 ms) |
+
+Significance (paired randomization test, Holm across the three pairs in
+each test set):
+
+- **Frozen and eval sets:** no difference is significant. 18 questions is
+  too few, and the eval set is nearly all academics.
+- **Web set:**
+  - embeddings + LR beats TF-IDF by 20.8 points (Holm p 0.031);
+  - `gpt-4o-mini` beats TF-IDF by 29.2 points (Holm p 0.001);
+  - embeddings + LR trails `gpt-4o-mini` by 8.3 points (interval
+    [-0.188, 0.000], Holm p 0.214): not significant.
+
+`gpt-4o-mini` costs about 2 cents per 1,000 questions, so cost is not the
+difference; latency is, at about half a second added to every question.
+
+### What the errors show
+
+- **TF-IDF** never predicts housing on the frozen set (0 of 4). Sixteen
+  examples are too few for keywords. Rejected.
+- **Embeddings + LR** sends unfamiliar questions to academics (7 general
+  and 3 housing web questions), the route with the most training rows.
+  Labeling more general and housing rows (batch 2) is the fix.
+- **`gpt-4o-mini`'s** weak spot is housing: it sends 5 of 10 housing web
+  questions to general. Some may be label ambiguity; read those 10 after
+  the demo.
+
+### Recommendation
+
+It depends on how the app uses the route (to confirm with Davis and
+Nithin):
+
+- **If the route is a hint**, and retrieval still searches the whole
+  corpus (as section 10 does): use **embeddings + LR**. It ties
+  `gpt-4o-mini` on questions like its training data and costs about 0 ms
+  when it reuses retrieval's question vector. That needs the same
+  embedding model, so retrain it on large vectors under option A.
+- **If the route filters retrieval**, a wrong route means a missed answer.
+  Then use `gpt-4o-mini`, or a hybrid: the classifier when it is
+  confident, `gpt-4o-mini` otherwise (after the demo).
+
+**Labeling tiebreaker:** registration questions are general (W30), like
+tuition and the bursar (Q52, Q53, Q55).
+
+### Reproduce
+
+From `backend`:
+
+```powershell
+python scripts/compare_router.py
+```
+
+Files: `eval/results/router_compare_2026-12-02.md` and
+`eval/results/router_predictions_2026-12-02.csv` (every question with each
+router's prediction). Cost: under 1 cent. Embeddings are cached in
+`.cache/router_embeddings.json`.
+
+## 12. Decisions so far
 
 | Decision | Status | Evidence |
 |---|---|---|
-| Embedding model | **`text-embedding-3-large`** (provisional), replacing small | section 9: better ranking at every chunk size after the dedupe; Week 3 had found no difference |
-| Chunk size | **768/96** (provisional), replacing 512/64 | section 9: the most balanced of the tied large configs; revisit after the combined pages are split |
-| 1024/128 with small | rejected | section 9: significantly worse recall within 1,536 tokens (Holm p = 0.030) |
+| Embedding model | **`text-embedding-3-small`** for the demo (team decision 2026-12-02, option B: least friction); large is the post-demo candidate | section 9 (catalog only: better at every chunk size) and section 10 (full corpus: better on every metric, not significant on the headline metrics) |
+| Chunk size | **512/64** for the demo; 384/48 large is the post-demo candidate | section 9 rerun after the split: 384/48 large best on both headline metrics, 768/96 lost its lead, none significant |
+| 1024/128 with small | rejected | section 9: significantly worse recall within 1,536 tokens (Holm p = 0.030; 0.006 after the split) |
 | Token budgets for evaluation | 1,536 and 3,072 | section 9: divide evenly by every chunk size |
 | Report strict mode only | adopted | strict and duplicate-aware agree after the dedupe |
 | Per-document cap of 2 | rejected at 512/64 small; retest on the finalists | section 7; Q34 with 768/96 large (one page takes 5 of 6 slots) is the case it targets |
 | Precision@10 as a target | rejected | at 96% of its ceiling; context precision is the metric that matters |
-| Reranking | Week 6, justified | section 8 |
-| Hybrid search | Week 6, weak case | BM25 wins only on the 4 web questions and loses badly on catalog |
+| Reranking | justified, after the demo | section 8 |
+| BM25 vs dense | **dense** | section 10: BM25 significantly worse on both headline metrics (Holm p <= 0.002) on 102 questions |
+| Hybrid search | not pursued before the demo | section 10: BM25 is far behind dense in every group but services |
+| Generation context | k=5 chunks (Nithin) | PRs #21, #22: same facts at 3, 5 and 8 chunks; fewer invent numbers, more hurt citations and cost |
+| Router | embeddings + LR if the route is a hint; `gpt-4o-mini` or a hybrid if it filters retrieval (team decides) | section 11 |
+| TF-IDF router | rejected | section 11: significantly worse on web questions; never predicts housing on the frozen set |
 
-## 11. Open issues for the team
+## 13. Open issues for the team
 
-- **Housing is not in the corpus.** `data/housing/` (36 files) exists on this
-  branch, but `corpus_prep.py` reads only `data/catalog/` and the 3 Crawl4AI
-  pages. The router can send queries to housing, but retrieval has nothing
-  there. Data role (Sahil).
-- **Two programs on one page.** 11 `requirements.txt` files hold two
-  programs (mostly BA + BS under the BA's name); they act as hubs and the BS
-  versions have no document of their own (section 9). Raised on PR #17 (Sahil).
+- **Deployed API embeds with the wrong model (blocking the demo).** Cloud Run
+  embeds questions with large (3,072 dimensions) while Neon holds small
+  (1,536), so every question fails. The team chose option B: set
+  `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` on Cloud Run (Davis).
+- ~~Housing is not in the corpus.~~ Fixed by Sahil's crawl (#18, #27):
+  housing, graduate, money and services pages are in Neon, with 48 web
+  questions.
+- ~~Two programs on one page.~~ Fixed by Sahil's #29: nine pages split by
+  their "Degree Requirements (" headings (`docs/corpus-week6-8/degree_split.md`).
+- **Neon check is out of date.** `sweep_chunking.py --neon-check` compares
+  against a catalog-only run, but Neon now includes the crawled pages. Filter
+  Neon to catalog documents first (Sal, after the demo).
+- **Three files differ between git and Neon:** `ba_in_literature_spanish_concentration`,
+  `bs_in_finance_and_economics_double_major` and
+  `bs_in_global_business_and_supply_chain_management_and_analytics_double_major`
+  (found by Sahil's `check_git_matches_neon.py`; not yet looked at).
 - **Q45 labels.** 30 program pages mention Fast Track, but Q45's only target is
   the catalog overview. Relabel or mark as a known limitation (Sahil, eval set).
 - **`/example` labels.** Sample degree plans often answer "which courses are
@@ -514,60 +850,67 @@ cost about 30 cents in total.
 - **`t*.py` in `backend/.gitignore`.** It ignored every new test file
   (`test_*.py`); this branch adds a `!test_*.py` exception. Worth checking
   whether the rule is still needed.
-- **Re-scraped pages are not in git.** The re-scrape job updates Neon but not
-  `app/services/data`, so the production corpus cannot be rebuilt from the
-  repo (section 5). GitHub issue open (Sahil).
+- ~~Re-scraped pages are not in git.~~ Fixed by Sahil's #25: Neon's catalog
+  text is saved to `app/services/data`, so the corpus rebuilds from the repo.
+  Both #18 and #25 are merged to main, so issue #19 can be closed.
 - **Re-scrape coordination.** Announce re-scrape or re-ingestion runs against
   Neon in the team chat, or run them on a known schedule (section 5).
 - **Corpus location.** Settled on `backend/app/services/data` (main and Sahil's
   #17). This branch reads it there; `data/catalog/` belonged to the superseded
   branches.
-- **Windows bug on Sahil's branch.** His new `corpus_prep.py` builds keys with
-  `str(p.relative_to(...))` again; `.as_posix()` fixes it (`d73de2f`).
+- ~~Windows bug on Sahil's branch.~~ Fixed with `.as_posix()` (`d0d4e9e`).
 - **Vector dimension mismatch.** On main, `app/db/models.py` declares
   `Vector(3072)` ("text-embedding-3-large dimension"), while Neon and
   `embed_pipeline.py` use 1536 (small). Backend (Davis).
 - **Citations after chunk dedup.** Shared chunks are attached to one
   document, so a Finance and Economics question may cite the Economics and
   Finance page. Same content, different source label. Generation (Nithin).
-- **`CORPUS_DIR` moved.** `embed_pipeline.py` imports `corpus_prep`, so
-  ingestion from this branch reads `data/catalog/` (Sahil). This branch's
-  `corpus_prep.py` now reads only `<program>/requirements.txt` and
-  `example.txt`, the same rule as Sahil's, because his data folder also holds
-  housing pages that are not ingested yet.
+- ~~`CORPUS_DIR` moved.~~ Obsolete: everything reads
+  `backend/app/services/data` now.
 
-## 12. Next steps
+## 14. Next steps
 
-Week 5:
+Status on 2026-12-02, before integration and the demo.
 
-1. **Chunk-size and embedding sweep: done** (section 9). Provisional choice
-   768/96 large. Before locking it: rerun after the combined pages are split;
-   optionally strengthen the evidence with a label review (`/example` pages,
-   Q45), a larger synthetic question set generated from whole pages, an
-   end-to-end answer check with Nithin (768/96 large vs 512/64 large), a
-   pooled large-vs-small test, and overlap at 768 (768/0, 768/192).
-2. **Neighbor expansion** on 768/96 large: fill remaining slots with the
-   top document's other chunks. Check the two-target questions Q14, Q18, Q22.
-3. **Title-match boost**: small score bonus when the document title contains
-   the program named in the query. Targets the sibling-program pattern.
-4. **Label review**: decide by hand whether `/example` pages answer Q12, Q26
-   and similar; add them as extra targets in a separate questions file.
-5. **Router**: label batch 2 (`router/data/labels_batch2.csv`, 100 to 150
-   rows, 20% frozen as test), then train logistic regression on
-   `text-embedding-3-small` embeddings, plus a TF-IDF baseline.
+| Week | Item | Status |
+|---|---|---|
+| 4 | Review metrics; router batch 1 | done (sections 6 to 8; `router/data/labels_batch1.csv`) |
+| 5 | Chunk size and embedding vs baseline | done on catalog, rerun after the split (section 9); model on the full corpus (section 10) |
+| 5 | Finish labeling; train the router classifier | batch 1 only; classifier trained (section 11). Batch 2 after the demo |
+| 6 | Classifier vs zero-shot baseline (accuracy, latency) | done (section 11) |
+| 6 | Lock the final retrieval config | locked: 512/64 with `text-embedding-3-small` (team decision, option B); `eval/results/week6_final_config.md` to do |
+| 6 | Hybrid search and reranking if justified | hybrid not justified (section 10); reranking after the demo |
+| 7 | Final retrieval regression test | done on the post-split corpus (section 10); rerun if Neon is re-embedded |
+| 7 | BM25-vs-dense write-up | section 10 |
+| 7 | Classifier-vs-prompted write-up | section 11 |
+| 8 | Test the deployed system | at integration, once the API and Neon use the same model |
+| 8 | Retrieval section of `EVAL_REPORT.md` | to do (Sahil's #26 has the corpus and generation sections) |
 
-Week 6:
+Analyses planned but not yet run (after the demo):
 
-1. Router: classifier vs zero-shot `gpt-4o-mini` on the frozen test rows
-   (accuracy, macro-F1, confusion matrix, p50/p95 latency, cost).
-2. Reranker (cross-encoder) over the top 20, aimed at the sibling cases left
-   after Week 5.
-3. Hybrid (reciprocal rank fusion) only if it helps web questions without
-   hurting catalog.
-4. Lock the final config in `eval/results/week6_final_config.md` and
-   re-embed it into Neon.
+- **Question groups** beyond section 10's table: per-group significance once
+  each group has more questions.
+- **Latency and cost** per query for small vs large, end to end.
+- **Hub detection**: which documents appear in the top 5 for many unrelated
+  questions (BA Economics was the Week 3 hub).
+- **Score margins**: the gap between the best target chunk and the best
+  non-target chunk, to find near-misses a reranker could fix.
+- **Recall curve**: recall at every k from 1 to 20, to show where more context
+  stops helping.
+- **Regression gate**: a script that fails if a new corpus or config drops the
+  headline metrics below today's numbers.
+- **Robustness**: paraphrased and misspelled versions of the questions.
+- **Answer-level evaluation with Nithin**: does better retrieval change the
+  generated answers?
+- **384/48 large on the full corpus**, using Sahil's reassembly code, with
+  Nithin's answer-level check (section 9 rerun).
+- **Router**: batch 2 (more general and housing rows), the hybrid router,
+  and a read of the 10 housing web questions.
+- Label fixes (`/example` pages, Q45), a synthetic question set, a pooled
+  large-vs-small test, overlap at 384, neighbor expansion, title-match boost,
+  reranker over the top 20.
 
-## 13. Log
+## 15. Log
 
 | Date | Commit | What |
 |---|---|---|
@@ -586,7 +929,14 @@ Week 6:
 | 2026-11-29 | `598bf0e` | Summary tables, 1,536/3,072 budgets, `--large-configs` |
 | 2026-11-29 | `8633ba7`, `fbfe06d` | `cache_file()`/`search()` refactor; `inspect_question.py` |
 | 2026-11-29 | `660f708` | `retrieval/stats.py`, `significance.py`, `!test_*.py` in `.gitignore` |
-| 2026-11-29 | | Section 9 (sweep results and decision); sections 1, 2, 10 to 12 updated |
+| 2026-11-29 | `b84991a` | Section 9 (sweep results and decision); sections 1, 2, 10 to 12 updated |
+| 2026-12-01 | `dace0b2`, `acb3d2c` | #17 and #20 merged to main; branch `feat/retrieval-weeks-6-8` cut from main |
+| 2026-12-01 | `c04fe21` | `compare_models.py`; small vs large vs BM25 on Neon's 5,875 chunks, 102 questions (section 10) |
+| 2026-12-01 | | Section 10; decisions, open issues, next steps and log updated |
+| 2026-12-02 | `5386000` (Sahil, #29) | Combined degree pages split; 212 local documents |
+| 2026-12-02 | | Sweep and significance rerun after the split (section 9) |
+| 2026-12-02 | | `compare_models.py` rerun after the split (section 10) |
+| 2026-12-02 | | `compare_router.py`; router comparison with hand-checked web labels (section 11) |
 
 ## Appendix: ad-hoc checks
 
