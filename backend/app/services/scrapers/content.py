@@ -3,7 +3,8 @@ Page cleaning, validation and hashing for the scheduled re-scrape.
 
 A page is only stored when it came back HTTP 200 and has real content. Combined
 certificate pages and certificate pages that are copies of a degree page are cut down
-to the one certificate section the document is about. The content hash is taken over
+to the one certificate section the document is about; pages that hold two degrees (a BA and a BS)
+are cut into one document per degree. The content hash is taken over
 normalized text, so changes to the "Updated:" stamp or to whitespace do not count.
 """
 
@@ -103,6 +104,54 @@ def sections(text: str, wanted: Optional[str] = None) -> list[tuple[str, str]]:
     return out
 
 
+# --- degrees combined on one catalog page ------------------------------------
+
+def degree_starts(lines: list[str]) -> list[tuple[int, str, str]]:
+    """(first line of the section, title, option) for every 'Degree Requirements (' heading.
+
+    The title is the nearest non-empty line above the heading, for example 'Bachelor of Science in
+    Chemistry'. A parenthetical line between title and heading, '(UTeach/... Option)', is the option."""
+    out = []
+    for i, ln in enumerate(lines):
+        if not ln.strip().startswith("Degree Requirements ("):
+            continue
+        above = [j for j in range(i - 1, max(-1, i - 6), -1) if lines[j].strip()]
+        if not above:
+            continue
+        j = above[0]
+        option = ""
+        if lines[j].strip().startswith("(") and len(above) > 1:
+            option, j = lines[j].strip(), above[1]
+        out.append((j, lines[j].strip(), option))
+    return out
+
+
+def degree_sections(text: str, folder: str) -> list[tuple[str, str]]:
+    """(folder_name, text) for each degree on a page that holds more than one, else [].
+
+    The first keeps the page's own folder name; the others are named from their title (or, for a second
+    option of the same degree, the folder plus the option's first word). Each gets the page's introduction."""
+    if folder.startswith("certificate_in_"):
+        return []
+    lines = text.splitlines()
+    starts = degree_starts(lines)
+    if len(starts) < 2:
+        return []
+    intro = "\n".join(lines[:starts[0][0]]).strip()
+    out = []
+    for n, (idx, title, option) in enumerate(starts):
+        end = starts[n + 1][0] if n + 1 < len(starts) else len(lines)
+        body = _UPDATED_RE.sub("", "\n".join(lines[idx:end])).strip()
+        if n == 0:
+            name = folder
+        elif option:
+            name = f"{folder}_{sanitize(re.split(r'[/ ]', option.strip('() '))[0])}"
+        else:
+            name = sanitize(title)
+        out.append((name, intro + "\n\n" + body))
+    return out
+
+
 def prepare_catalog_text(folder: str, text: str) -> tuple[Optional[str], Optional[str]]:
     """Text to store for a catalog page, or (None, reason) if it cannot be stored."""
     text = text.strip()
@@ -111,6 +160,9 @@ def prepare_catalog_text(folder: str, text: str) -> tuple[Optional[str], Optiona
         if not found:
             return None, "no certificate section found on page"
         return found[0][1], None
+    combined = degree_sections(text, folder)
+    if combined:
+        return combined[0][1], None  # the page's own degree; the others are derived documents
     return text, None
 
 

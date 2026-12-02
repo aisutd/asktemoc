@@ -44,6 +44,7 @@ from app.db.models import Chunk, Document, Embedding
 from . import dedupe, scrape_log
 from .content import (
     clean_markdown,
+    degree_sections,
     is_track_link,
     needs_section,
     prepare_catalog_text,
@@ -327,7 +328,7 @@ async def collect(fetcher: Fetcher, *, limit: Optional[int] = None, only: Option
         items.append(_catalog_item(unit, await fetcher.page(BASE_URL)))
 
     seen: set[str] = set()
-    derived: dict[str, tuple[str, str]] = {}
+    derived: dict[str, tuple[str, str, str]] = {}
     links = await fetcher.links()
     for url, name in links:
         folder = sanitize(name)
@@ -345,16 +346,18 @@ async def collect(fetcher: Fetcher, *, limit: Optional[int] = None, only: Option
             continue
         if folder.startswith("certificate_in_") and needs_section(page.text):
             for sec_folder, sec_text in sections(page.text):
-                derived.setdefault(sec_folder, (url, sec_text))
+                derived.setdefault(sec_folder, (url, sec_text, folder))
             continue  # a certificate has no degree plan of its own
+        for sec_folder, sec_text in degree_sections(page.text, folder)[1:]:
+            derived.setdefault(sec_folder, (url, sec_text, folder))
         if page.example_url:
             ex_unit = Unit(f"{folder}/example.txt", f"{folder}/example", page.example_url, folder, "example", "catalog")
             ex_page = await fetcher.page(page.example_url)
             ex_item = _catalog_item(ex_unit, ex_page)
             items.append(ex_item)
 
-    for sec_folder, (url, sec_text) in derived.items():
-        if sec_folder in seen or not wanted(f"{sec_folder}/"):
+    for sec_folder, (url, sec_text, parent) in derived.items():
+        if sec_folder in seen or not (wanted(f"{sec_folder}/") or wanted(f"{parent}/")):
             continue
         unit = Unit(f"{sec_folder}/requirements.txt", f"{sec_folder}/requirements", url, sec_folder, "requirements", "derived")
         item = Item(unit, status=200, text=sec_text, hash=text_hash(sec_text), words=word_count(sec_text))
