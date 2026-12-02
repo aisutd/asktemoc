@@ -1,6 +1,6 @@
 # AskTemoc evaluation report
 
-Other sections (retrieval) are for their owners to add. The corpus section below was written 2026-12-01.
+Sections: corpus (2026-12-01), retrieval (2026-12-02), generation (2026-11-29).
 
 ## Corpus (2026-12-01, final state before the demo)
 
