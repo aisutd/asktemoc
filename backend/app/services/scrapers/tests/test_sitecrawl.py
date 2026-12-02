@@ -365,3 +365,22 @@ def test_extract_main_keeps_contact_cards_and_link_targets():
     assert "jane.doe@utdallas.edu" in text and "9728835555" in text          # present only in link targets
     assert "Office | Hours" in text and "Bursar | 9-5" in text and "- Item one" in text
     assert "Menu Home" not in text and "Footer text" not in text
+
+
+def test_clean_text_removes_template_junk_and_personal_contacts_but_keeps_utd_ones():
+    raw = ("Program\n\nbugz\nFACG> ah-visual-and-performing-arts-phd\nUpdated: 2025-08-04 08:26:12 v12.c30585\n"
+           "Library (text with tooltip) hours\nEmail jane.doe@utdallas.edu or the club at club2026@gmail.com\n"
+           "Sample row | xyz@gmail.com 555-555-5555 | Call 972-883-2612")
+    out = sitecrawl.clean_text(raw)
+    assert "bugz" not in out and "FACG>" not in out and "Updated:" not in out and "tooltip" not in out
+    assert "club2026@gmail.com" not in out and "[personal email omitted]" in out and "555-555-5555" not in out
+    assert "jane.doe@utdallas.edu" in out and "972-883-2612" in out
+
+
+def test_finalize_cleans_pages_and_drops_draft_pages(tmp_path):
+    host = "finaid.utdallas.edu"
+    write_site(tmp_path, host, {"deadlines": para("dead", 100) + "\nbugz\nWrite jo@gmail.com", "deadlines-draft": para("draft", 100)})
+    kept, dropped = sitecrawl.finalize(tmp_path)
+    assert [p.url.split("/")[-2] for p in kept] == ["deadlines"]
+    assert "bugz" not in kept[0].text and "jo@gmail.com" not in kept[0].text
+    assert any(d["reason"] == "draft page" for d in dropped)

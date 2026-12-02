@@ -491,6 +491,22 @@ def append_manifest(out: Path, rec: dict) -> None:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+_PERSONAL_EMAIL = re.compile(r"[\w.+-]+@(?:gmail|yahoo|hotmail|outlook|icloud|aol|live|msn|proton(?:mail)?)\.[a-z.]+", re.I)
+_PLACEHOLDER_PHONE = re.compile(r"\b555[-. ]555[-. ]5555\b")
+_TEMPLATE_LINES = re.compile(r"^(?:bugz|FACG>.*|Updated:\s*\d{4}-\d{2}-\d{2}.*)[ \t]*$", re.M)
+
+
+def clean_text(text: str) -> str:
+    """Remove template junk and personal contact details from crawled text: the catalog's stray 'bugz' / 'FACG>' lines
+    and Updated stamps, tooltip placeholders, personal (non-UTD) email addresses of individuals, and the fake
+    555-555-5555 phone in a sample table. UTD addresses and office phones are kept."""
+    text = text.replace("(text with tooltip)", "")
+    text = _TEMPLATE_LINES.sub("", text)
+    text = _PERSONAL_EMAIL.sub("[personal email omitted]", text)
+    text = _PLACEHOLDER_PHONE.sub("", text)
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+\n", "\n", text)).strip()
+
+
 def too_thin(text: str) -> bool:
     n = word_count(text)
     return n < MIN_WORDS and not (n >= MIN_WORDS_CONTACT and CONTACT_SIGNAL.search(text))
@@ -649,9 +665,14 @@ def finalize(out: Path) -> tuple[list[Page], list[dict]]:
     dropped: list[dict] = []
     pages: list[Page] = []
     for host, rs in by_host.items():
-        texts = {r["url"]: (out / r["file"]).read_text(encoding="utf-8") for r in rs}
-        boiler = dedupe.boilerplate_lines(texts.values())
+        texts = {}
         for r in rs:
+            if re.search(r"(?i)draft", urlsplit(r["canonical"]).path):
+                dropped.append({"url": r["url"], "reason": "draft page"})
+                continue
+            texts[r["url"]] = clean_text((out / r["file"]).read_text(encoding="utf-8"))
+        boiler = dedupe.boilerplate_lines(texts.values())
+        for r in (x for x in rs if x["url"] in texts):
             text = dedupe.strip_lines(texts[r["url"]], boiler)
             if too_thin(text):
                 dropped.append({"url": r["url"], "reason": f"thin after removing site boilerplate ({word_count(text)} words)"})
