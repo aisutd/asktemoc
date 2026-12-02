@@ -76,6 +76,11 @@ add_env AUTH_MICROSOFT_ENTRA_ID_ID "${AUTH_MICROSOFT_ENTRA_ID_ID:-}"
 add_env AUTH_MICROSOFT_ENTRA_ID_SECRET "${AUTH_MICROSOFT_ENTRA_ID_SECRET:-}"
 add_env AUTH_MICROSOFT_ENTRA_ID_ISSUER "${AUTH_MICROSOFT_ENTRA_ID_ISSUER:-}"
 add_env ALLOWED_EMAIL_DOMAIN "${ALLOWED_EMAIL_DOMAIN:-}"
+# Every preview gets a new hostname, and Entra only accepts redirect URIs that
+# are registered exactly. Auth.js sends the Microsoft callback through the
+# production deployment instead, which hands the session back to this preview.
+# Production must share this preview's AUTH_SECRET for that to work.
+add_env AUTH_REDIRECT_PROXY_URL "${AUTH_REDIRECT_PROXY_URL:-https://asktemoc.vercel.app/api/auth}"
 
 if [[ "$DRY_RUN" == "1" ]]; then
   printf 'DRY_RUN vercel deploy --yes --cwd %q' "$ROOT"

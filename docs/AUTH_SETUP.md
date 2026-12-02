@@ -25,13 +25,29 @@ registered. Until then, Microsoft will show “Need admin approval.”
 2. [Entra admin center](https://entra.microsoft.com) → **App registrations** →
    **New registration**. Redirect URI (Web):
    `http://localhost:3000/api/auth/callback/microsoft-entra-id`
-   plus the production callback.
+   plus the production callback,
+   `https://asktemoc.vercel.app/api/auth/callback/microsoft-entra-id`.
+   Don't register preview URLs; see **Vercel previews** below.
 3. Set `AUTH_MICROSOFT_ENTRA_ID_ID`, `_SECRET`, and `_ISSUER`
    (`https://login.microsoftonline.com/<UTD-TENANT-ID>/v2.0`).
    Do **not** use `common` / `organizations` / `consumers` — Entra does not
    verify `email` across tenants.
 4. API permissions: Graph delegated `openid`, `profile`, `email`, `User.Read`.
    Token configuration → optional ID claim `email`.
+
+## Vercel previews
+
+Every Vercel deployment gets its own hostname, and Entra only accepts redirect
+URIs that are registered exactly (it rejects `https://*.vercel.app/...` as
+"not well formed"). So previews don't send Microsoft their own callback.
+Auth.js's redirect proxy routes it through production instead:
+
+- Set `AUTH_REDIRECT_PROXY_URL=https://asktemoc.vercel.app/api/auth` on
+  **Production and Preview** in Vercel. `scripts/preview/frontend.sh` sets it
+  for the PR previews.
+- Use the **same `AUTH_SECRET`** everywhere: production reads the sign-in state
+  the preview wrote, then sends the user back to the preview.
+- Production must be deployed and public, since every sign-in passes through it.
 
 ## Google (development)
 
