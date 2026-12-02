@@ -1,0 +1,79 @@
+name: Deploy frontend
+
+# Production deploy of frontend/ to Vercel (asktemoc.vercel.app).
+# Runs on every push to main that touches the frontend; PRs get their own
+# Vercel preview from preview.yml instead. Production env vars (AUTH_*,
+# BACKEND_JWT_SECRET, ...) live in the Vercel project's Production
+# environment, so nothing secret besides the token is passed from here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+# Never run two production deploys at once, and never cancel one halfway.
+concurrency:
+  group: deploy-frontend-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_ORG_ID || 'team_etNhOt9uNqnkyecWNCBFh0ht' }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID != '' && secrets.VERCEL_PROJECT_ID || 'prj_vQ4THsQJ2k4sIaJKTwSAPUgNUmZj' }}
+  VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE != '' && secrets.VERCEL_SCOPE || 'davis118s-projects' }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  PRODUCTION_URL: https://asktemoc.vercel.app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production-frontend
+      url: ${{ env.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require the Vercel token
+        run: |
+          if [[ -z "${VERCEL_TOKEN:-}" ]]; then
+            echo "Missing GitHub secret: VERCEL_TOKEN"
+            exit 1
+          fi
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      # The project's root directory is frontend/, so deploy from the repo root.
+      - name: Link the Vercel project
+        run: |
+          mkdir -p .vercel
+          printf '{"orgId":"%s","projectId":"%s"}\n' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
+
+      - name: Deploy to production
+        id: deploy
+        run: |
+          set -euo pipefail
+          vercel deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" > url.txt
+          url="$(grep -Eo 'https://[^[:space:]]+\.vercel\.app' url.txt | tail -1)"
+          echo "Deployed $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # The health route proxies to Cloud Run, which may be cold (about 20 s).
+      - name: Check production
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$PRODUCTION_URL/api/health" || true)"
+            page="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$PRODUCTION_URL/" || true)"
+            echo "attempt $attempt: /api/health $code, / $page"
+            if [[ "$code" == "200" && "$page" == "200" ]]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production did not come up healthy" >&2
+          exit 1
