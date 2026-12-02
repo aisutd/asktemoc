@@ -455,17 +455,20 @@ async def harvest_footers(client, out: Path, hosts: list[str]) -> dict:
     """One request per host for its home page, read for the footer contact block. Run after the main crawl."""
     footers_file = out / "footers.json"
     found: dict[str, dict] = json.loads(footers_file.read_text(encoding="utf-8")) if footers_file.exists() else {}
-    for name in hosts:
+
+    async def one(name: str) -> None:
         host = await load_host(client, name)
         url = f"https://{name}/"
         if not host.ok or not host.allowed(url):
-            continue
+            return
         res = await fetch(client, host, url)
         if res.html:
             text = extract_footer(res.html)
             if text:
                 found[name] = {"url": res.final_url, "text": text, "fetched_at": datetime.now(timezone.utc).isoformat()}
         logger.info("%s: footer %s", name, f"{len(found[name]['text'].split())} words" if name in found else "none")
+
+    await asyncio.gather(*[one(n) for n in hosts])   # each host has its own delay, so hosts can run side by side
     out.mkdir(parents=True, exist_ok=True)
     footers_file.write_text(json.dumps(found, indent=2, ensure_ascii=False), encoding="utf-8")
     return found
