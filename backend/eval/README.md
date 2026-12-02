@@ -695,7 +695,8 @@ regression test, since it runs on the corpus the demo uses.
   metrics are still not significant. Recall within 3,072 tokens kept the
   same +5.7 q but moved from p 0.048 to 0.054: 0.05 is a line, not a cliff.
 - BM25 is still significantly worse on both headline metrics.
-- The recommendation (option A or B) is unchanged.
+- The recommendation (option A or B) is unchanged. On 2026-12-02 the team
+  chose **option B, small**, for the least friction before the demo.
 
 Files: `eval/results/models_neon_2026-12-02.{md,csv}`,
 `eval/results/significance_models_neon_2026-12-02.md`.
@@ -807,7 +808,7 @@ router's prediction). Cost: under 1 cent. Embeddings are cached in
 
 | Decision | Status | Evidence |
 |---|---|---|
-| Embedding model | **`text-embedding-3-large`** recommended (option A), or stay on small for the demo (option B); team decides 2026-12-02 | section 9 (catalog only: better at every chunk size) and section 10 (full corpus: better on every metric, not significant on the headline metrics) |
+| Embedding model | **`text-embedding-3-small`** for the demo (team decision 2026-12-02, option B: least friction); large is the post-demo candidate | section 9 (catalog only: better at every chunk size) and section 10 (full corpus: better on every metric, not significant on the headline metrics) |
 | Chunk size | **512/64** for the demo; 384/48 large is the post-demo candidate | section 9 rerun after the split: 384/48 large best on both headline metrics, 768/96 lost its lead, none significant |
 | 1024/128 with small | rejected | section 9: significantly worse recall within 1,536 tokens (Holm p = 0.030; 0.006 after the split) |
 | Token budgets for evaluation | 1,536 and 3,072 | section 9: divide evenly by every chunk size |
@@ -825,8 +826,8 @@ router's prediction). Cost: under 1 cent. Embeddings are cached in
 
 - **Deployed API embeds with the wrong model (blocking the demo).** Cloud Run
   embeds questions with large (3,072 dimensions) while Neon holds small
-  (1,536), so every question fails. Fix by option A or B in section 10
-  (Davis, Sahil).
+  (1,536), so every question fails. The team chose option B: set
+  `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` on Cloud Run (Davis).
 - ~~Housing is not in the corpus.~~ Fixed by Sahil's crawl (#18, #27):
   housing, graduate, money and services pages are in Neon, with 48 web
   questions.
@@ -877,7 +878,7 @@ Status on 2026-12-02, before integration and the demo.
 | 5 | Chunk size and embedding vs baseline | done on catalog, rerun after the split (section 9); model on the full corpus (section 10) |
 | 5 | Finish labeling; train the router classifier | batch 1 only; classifier trained (section 11). Batch 2 after the demo |
 | 6 | Classifier vs zero-shot baseline (accuracy, latency) | done (section 11) |
-| 6 | Lock the final retrieval config | 512/64 for the demo; model is option A or B (section 10); `eval/results/week6_final_config.md` to do |
+| 6 | Lock the final retrieval config | locked: 512/64 with `text-embedding-3-small` (team decision, option B); `eval/results/week6_final_config.md` to do |
 | 6 | Hybrid search and reranking if justified | hybrid not justified (section 10); reranking after the demo |
 | 7 | Final retrieval regression test | done on the post-split corpus (section 10); rerun if Neon is re-embedded |
 | 7 | BM25-vs-dense write-up | section 10 |
