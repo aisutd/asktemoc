@@ -4,6 +4,8 @@ corpus_prep.py — turn raw scraped files into the documents that get embedded.
 Fixes applied before ingestion:
   - combined certificate pages and degree-page copies are cut down to the one
     certificate section each document is about
+  - pages that hold two degrees (a BA and a BS, or two options of one degree) are cut into one
+    document per degree
   - the three identical catalog index pages become a single overview document
   - Crawl4AI markdown has its navigation and footer stripped
   - text_hash() gives every document a stable content hash (volatile stamps removed)
@@ -76,6 +78,48 @@ def _section_for(text: str, wanted: str | None) -> list[tuple[str, str]]:
             body = "\n".join(lines[idx:end]).strip()
             sections.append((folder, prefix + _UPDATED_RE.sub("", body).strip()))
     return sections
+
+
+def degree_starts(lines: list[str]) -> list[tuple[int, str, str]]:
+    """(first line of the section, title, option) for every 'Degree Requirements (' heading.
+    Same rule as app/services/scrapers/content.py (kept in step by tests/test_degree_split.py); this file
+    cannot import that module because its package pulls in the scraping libraries."""
+    out = []
+    for i, ln in enumerate(lines):
+        if not ln.strip().startswith("Degree Requirements ("):
+            continue
+        above = [j for j in range(i - 1, max(-1, i - 6), -1) if lines[j].strip()]
+        if not above:
+            continue
+        j = above[0]
+        option = ""
+        if lines[j].strip().startswith("(") and len(above) > 1:
+            option, j = lines[j].strip(), above[1]
+        out.append((j, lines[j].strip(), option))
+    return out
+
+
+def degree_sections(text: str, folder: str) -> list[tuple[str, str]]:
+    """(folder_name, text) for each degree on a page that holds more than one, else []."""
+    if folder.startswith("certificate_in_"):
+        return []
+    lines = text.splitlines()
+    starts = degree_starts(lines)
+    if len(starts) < 2:
+        return []
+    intro = "\n".join(lines[:starts[0][0]]).strip()
+    out = []
+    for n, (idx, title, option) in enumerate(starts):
+        end = starts[n + 1][0] if n + 1 < len(starts) else len(lines)
+        body = _UPDATED_RE.sub("", "\n".join(lines[idx:end])).strip()
+        if n == 0:
+            name = folder
+        elif option:
+            name = f"{folder}_{sanitize(re.split(r'[/ ]', option.strip('() '))[0])}"
+        else:
+            name = sanitize(title)
+        out.append((name, intro + "\n\n" + body))
+    return out
 
 
 def extract_certificate_section(text: str, folder: str) -> str | None:
@@ -170,6 +214,17 @@ def prepare_documents() -> tuple[list[dict], list[str], list[str]]:
                                      sec_text, "certificate-section",
                                      {"program": sec_folder, "file": "requirements",
                                       "derived_from": key}))
+            continue
+
+        combined = degree_sections(text, folder) if stem == "requirements" else []
+        if combined:
+            docs.append(_doc(key, title, src, combined[0][1], "degree-section", meta))
+            for sec_folder, sec_text in combined[1:]:
+                if sec_folder in existing_folders:
+                    continue
+                skey = f"{sec_folder}/requirements.txt"
+                docs.append(_doc(skey, f"{sec_folder}/requirements", f"{SOURCE_PREFIX}/{skey}", sec_text,
+                                 "degree-section", {"program": sec_folder, "file": "requirements", "derived_from": key}))
             continue
 
         docs.append(_doc(key, title, src, text, "catalog", meta))

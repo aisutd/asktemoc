@@ -134,3 +134,67 @@ def test_track_links_are_recognised():
     assert not is_track_link("Bachelor of Arts in Education")
     assert not is_track_link("Certificate in Cyber Defense")
     assert not is_track_link("Undergraduate Minors")
+
+
+# --- pages that hold two degrees ---------------------------------------------
+
+import sys
+from pathlib import Path
+
+from app.services.scrapers.content import degree_sections, prepare_catalog_text
+
+_BACKEND = Path(__file__).resolve().parents[4]
+_DATA = _BACKEND / "app" / "services" / "data"
+
+_TWO = (
+    "UT Dallas 2025 Undergraduate Catalog\nSchool of X\nChemistry (BA, BS)\n\nIntro text for both.\n\n"
+    "Bachelor of Arts in Chemistry\n\nDegree Requirements (120 semester credit hours)\n\nBA core courses CHEM 1311.\n\n"
+    "Bachelor of Science in Chemistry\n\nDegree Requirements (120 semester credit hours)\n\nBS core courses CHEM 3320.\n"
+)
+
+
+def test_two_degrees_are_cut_into_one_document_each():
+    parts = degree_sections(_TWO, "bachelor_of_arts_in_chemistry")
+    assert [n for n, _ in parts] == ["bachelor_of_arts_in_chemistry", "bachelor_of_science_in_chemistry"]
+    ba, bs = parts[0][1], parts[1][1]
+    assert "BA core" in ba and "BS core" not in ba and "Bachelor of Science in Chemistry" not in ba
+    assert "BS core" in bs and "BA core" not in bs and "Intro text for both" in bs
+
+
+def test_prepare_catalog_text_keeps_only_the_pages_own_degree():
+    text, err = prepare_catalog_text("bachelor_of_arts_in_chemistry", _TWO)
+    assert err is None and "BA core" in text and "BS core" not in text
+
+
+def test_one_degree_and_certificate_pages_are_left_alone():
+    one = _TWO.split("Bachelor of Science in Chemistry")[0]
+    assert degree_sections(one, "bachelor_of_arts_in_chemistry") == []
+    assert degree_sections(_TWO, "certificate_in_something") == []
+
+
+def test_option_of_the_same_degree_gets_its_own_name():
+    page = (
+        "Header\nIntro\n\nBachelor of Science in Education with 4-8 Mathematics\n\nDegree Requirements (120 semester credit hours)\n\nA\n\n"
+        "Bachelor of Science in Education with 4-8 Mathematics\n\n(UTeach/School of Natural Sciences and Mathematics Option)\n\n"
+        "Degree Requirements (120 semester credit hours)\n\nB\n"
+    )
+    names = [n for n, _ in degree_sections(page, "bs_in_education_4_8_mathematics")]
+    assert names == ["bs_in_education_4_8_mathematics", "bs_in_education_4_8_mathematics_uteach"]
+
+
+def test_real_catalog_has_no_page_left_with_two_degrees_in_one_document():
+    if not _DATA.exists():
+        return
+    sys.path.insert(0, str(_BACKEND))
+    import corpus_prep
+
+    docs, _dropped, _flagged = corpus_prep.prepare_documents()
+    for d in docs:
+        if d["title"].endswith("/requirements") and d["kind"] != "catalog-overview":
+            assert len(corpus_prep.degree_starts(d["text"].splitlines())) <= 1, d["title"]
+    titles = {d["title"] for d in docs}
+    assert "bachelor_of_science_in_chemistry/requirements" in titles
+    # the two copies of the rule (content.py and corpus_prep.py) agree on every stored page
+    for p in sorted(_DATA.glob("*/requirements.txt")):
+        text = p.read_text(encoding="utf-8", errors="replace").strip()
+        assert degree_sections(text, p.parent.name) == corpus_prep.degree_sections(text, p.parent.name), p.parent.name
