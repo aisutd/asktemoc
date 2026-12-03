@@ -24,6 +24,69 @@ Run everything from `backend` with the virtual environment active. Keys go in
 `backend/.env` (never committed). Embeddings are cached in `backend/.cache/`
 (never committed), so reruns are nearly free.
 
+## Results at a glance
+
+Figures are drawn from the result CSVs by `backend/scripts/plot_results.py`
+(run it from `backend` after any rerun). Significance uses the same paired
+bootstrap and randomization tests, with Holm, as `scripts/significance.py`.
+
+| Experiment | Data | Result | Proven? |
+|---|---|---|---|
+| Dense vs BM25 | 102 questions, full corpus | BM25 is about 20 questions' worth worse on nDCG@10 and recall within 1,536 tokens | **yes** (Holm p <= 0.002) |
+| Small vs large embeddings | 102 questions, full corpus | large leads on every metric: nDCG@10 +3.5 q, recall within 1,536 tokens +0.3 q | **no** on the headline metrics (Holm p 0.131, 0.944); Recall@5 documents and context precision within 3,072 tokens are significant on their own |
+| Chunk sweep, 5 sizes × 2 models | 55 catalog questions | 384/48 large leads (+3.3 q on both headline metrics) | **no** (0 of 45 pairs on nDCG@10) |
+| 1024/128 with small | 55 catalog questions | recall within 1,536 tokens -9.0 q | **yes**, worse (Holm p 0.006) |
+| By question group | 102 questions | large's gain is mostly in catalog questions | not tested (11 or 12 questions per web group) |
+| Router | 48 web questions | TF-IDF 54%, embeddings + LR 75%, `gpt-4o-mini` 83% | both beat TF-IDF (**yes**, Holm p 0.031, 0.001); 75% vs 83% **no** (p 0.214) |
+| Router latency | | TF-IDF ~1 ms, embeddings + LR ~0 ms reusing retrieval's vector, `gpt-4o-mini` ~490 ms | measured |
+
+q = questions' worth (difference × number of questions).
+
+### 1. Small vs large vs BM25 on the full corpus
+
+![Small vs large vs BM25](figures/fig1_models_full_corpus.png)
+
+BM25 is far behind on every metric. Small and large are close; large is ahead
+on all of them.
+
+### 2. How sure are we?
+
+![Differences against small with 95% intervals](figures/fig2_significance_forest.png)
+
+Each line is a 95% interval for the difference against small. Every BM25
+difference is significant; for large, only context precision within 3,072
+tokens is, and the two headline metrics are not.
+
+### 3. Chunk size: the recall vs precision dial
+
+![Recall vs context precision by chunk size](figures/fig3_sweep_tradeoff.png)
+
+Smaller chunks fit more pieces into the context (more recall); larger chunks
+keep the context on one page (more precision). Large sits above small at
+almost every size.
+
+### 4. Ranking quality by chunk size
+
+![nDCG@10 by chunk size](figures/fig4_sweep_ndcg.png)
+
+Large ranks higher at every size, but no configuration beats the locked
+512/64 small significantly.
+
+### 5. By question group
+
+![Small vs large by question group](figures/fig5_groups.png)
+
+Large's gain is in catalog questions; the web groups are mixed and too small
+to call.
+
+### 6. Query router
+
+![Router accuracy and confusion matrices](figures/fig6_router.png)
+
+On new web questions both learned and prompted routers beat keywords. The
+classifier's errors go to academics, the class it saw most; `gpt-4o-mini`'s
+go from housing to general.
+
 ## Weeks 2 and 3: baseline retrieval and the eval harness
 
 **What:** dense search and BM25 over Neon, an eval harness with MRR, recall
@@ -114,11 +177,11 @@ Cloud Run embeds questions with `text-embedding-3-small`.
 From `backend` (needs `OPENAI_API_KEY`, plus `NEON_DATABASE_URL` for anything
 that reads Neon):
 
-	python scripts/compare_models.py
-	python scripts/significance.py eval/results/models_neon_2026-12-02.csv
-	python scripts/sweep_chunking.py --large-configs all
-	python scripts/significance.py eval/results/sweep_2026-12-02.csv
-	python scripts/compare_router.py
+    python scripts/compare_models.py
+    python scripts/significance.py eval/results/models_neon_2026-12-02.csv
+    python scripts/sweep_chunking.py --large-configs all
+    python scripts/significance.py eval/results/sweep_2026-12-02.csv
+    python scripts/compare_router.py
 
 ## After the demo
 

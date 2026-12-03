@@ -9,6 +9,9 @@ anyone can follow it and reproduce every number. Newest results are at the
 bottom of each section. If you change the corpus, the eval set or the harness,
 add a dated entry to the log at the end.
 
+Figures of the main results are in `docs/retrieval/README.md` ("Results at a
+glance"); redraw them with `python scripts/plot_results.py`.
+
 ## Contents
 
 1. [Where this branch comes from](#1-where-this-branch-comes-from)
@@ -747,7 +750,7 @@ no tuning.
 |---|---:|---:|---:|---|
 | TF-IDF + LR | 0.667 | 0.964 | 0.542 | 1 ms (2 ms) |
 | embeddings + LR | 0.889 | 1.000 | 0.750 | 0.2 ms, plus a 219 ms (582 ms) embedding call unless it reuses retrieval's vector |
-| `gpt-4o-mini` | 0.889 | 1.000 | 0.833 | 491 ms (657 ms) |
+| `gpt-4o-mini` | 0.944 | 1.000 | 0.833 | 491 ms (657 ms) |
 
 Significance (paired randomization test, Holm across the three pairs in
 each test set):
@@ -762,6 +765,10 @@ each test set):
 
 `gpt-4o-mini` costs about 2 cents per 1,000 questions, so cost is not the
 difference; latency is, at about half a second added to every question.
+
+`gpt-4o-mini` got 16 of 18 held-out rows on the first run and 17 of 18 on the
+rerun with the corrected web labels: even at temperature 0 its answers vary
+slightly between runs. The table shows the committed rerun.
 
 ### What the errors show
 
@@ -780,8 +787,8 @@ It depends on how the app uses the route (to confirm with Davis and
 Nithin):
 
 - **If the route is a hint**, and retrieval still searches the whole
-  corpus (as section 10 does): use **embeddings + LR**. It ties
-  `gpt-4o-mini` on questions like its training data and costs about 0 ms
+  corpus (as section 10 does): use **embeddings + LR**. It is statistically tied with `gpt-4o-mini` on questions like its
+  training data and costs about 0 ms
   when it reuses retrieval's question vector. That needs the same
   embedding model, so retrain it on large vectors under option A.
 - **If the route filters retrieval**, a wrong route means a missed answer.
@@ -937,6 +944,7 @@ Analyses planned but not yet run (after the demo):
 | 2026-12-02 | | Sweep and significance rerun after the split (section 9) |
 | 2026-12-02 | | `compare_models.py` rerun after the split (section 10) |
 | 2026-12-02 | | `compare_router.py`; router comparison with hand-checked web labels (section 11) |
+| 2026-12-02 | | `plot_results.py`: six figures in `docs/retrieval/figures`; gpt-4o-mini held-out score corrected |
 
 ## Appendix: ad-hoc checks
 
