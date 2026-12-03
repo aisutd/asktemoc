@@ -26,7 +26,7 @@ export default function Home() {
             className="bg-utd-secondary hover:bg-utd-primary/80 sm:w-auto max-w-40 px-4 sm:px-6 md:px-8 lg:px-12 xl:px-20 py-3 sm:py-4 md:py-6 lg:py-8 text-sm sm:text-base md:text-lg"
             asChild
           >
-            <Link href="/">Learn More</Link>
+            <Link href="/learn-more">Learn More</Link>
           </Button>
         </div>
       </div>
