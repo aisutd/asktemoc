@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Send } from "lucide-react";
 import { Message, Conversation } from "@/types";
-import QuoteComponent from "./quote";
+import { SourcesList } from "./sources";
 import { AssistantFormattedText } from "./assistant-text";
 import { chatAPI, type ChatResponse } from "@/lib/api";
 
@@ -220,15 +220,15 @@ export default function ChatArea({
                       currentConversation.messages[
                         currentConversation.messages.length - 1
                       ]?.id &&
-                    message.content.length === 0 && (
+                    !message.content.some((c) => c.type === "text") && (
                       <p className="italic text-muted-foreground">
                         Temoc is fetching the latest content from the
                         interwebs...
                       </p>
                     )}
-                  {message.content.map((contentItem, index) => (
-                    <div key={index}>
-                      {contentItem.type === "text" ? (
+                  {message.content.map((contentItem, index) =>
+                    contentItem.type === "text" ? (
+                      <div key={index}>
                         <p className="whitespace-pre-wrap">
                           {message.role === "assistant" ? (
                             <AssistantFormattedText
@@ -250,11 +250,12 @@ export default function ChatArea({
                               </span>
                             )}
                         </p>
-                      ) : (
-                        <QuoteComponent message={contentItem.message} />
-                      )}
-                    </div>
-                  ))}
+                      </div>
+                    ) : null,
+                  )}
+                  {message.role === "assistant" && (
+                    <SourcesList content={message.content} />
+                  )}
                 </div>
               </Card>
             </div>
