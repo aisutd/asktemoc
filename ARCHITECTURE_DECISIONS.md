@@ -175,13 +175,18 @@ Three things currently disagree:
 
 | Where | Model | Vector size |
 |---|---|---|
-| Neon (all 400+ documents) | `text-embedding-3-small` | 1536 |
+| Neon (all 1,909 documents) | `text-embedding-3-small` | 1536 |
 | `main`'s code default | `text-embedding-3-small` | 1536 |
-| the deployed Cloud Run API (an older build) | embeds each question with a 3072-dimension model | 3072 |
+| the deployed Cloud Run API until 2026-12-02 (an older build) | embeds each question with a 3072-dimension model | 3072 |
 
 Every question to the deployed API fails with `different vector dimensions 1536 and 3072`. A smoke test of 25 questions
 passed 0 of 25 (`backend/analysis/deployed_smoke_baseline_2026-12-01.md`). The same questions through `main`'s answer chain
 against the same database passed 20 of 25.
+
+**Update 2026-12-02.** PR #16 (deploy workflow) and PR #21 (generation) are merged and the API has been redeployed
+from `main`: its route list now matches `main` and the admin routes are closed. Chat now requires a UTD sign-in, so the smoke
+test without a token gets HTTP 401 on all 25 questions (`backend/analysis/deployed_smoke_2026-12-02.md`); the vector-size
+error no longer shows, but whether answers work has to be confirmed with a signed-in token (`--token`) or in the browser.
 
 **Options.**
 
@@ -250,7 +255,7 @@ Run these after any ingest. All are read-only.
 | Real questions, local answer chain | 22 of 25 pass (11 before the crawl); failures: two catalog credit-hour questions whose expected fact does not match, and "What is the Bursar's Office email address?" |
 | Eval set vs live pages | 54 of 55 questions ok; Q55 reports the footer contact details missing only because the crawler copy of the tuition page has no footer, the footer text (email, hours) was fetched live on 2026-12-02 |
 | Spot check, 10 random chunks | 8 of 10 at 98% or more of their text found on the source page; `web/utd_home` is a stale news block (0%), a club-sports page at 80% |
-| Deployed API | 0 of 25: cannot embed queries (section 7); not fixed from here |
+| Deployed API | 0 of 25 on 2026-12-01 (vector size mismatch); redeployed from `main` on 2026-12-02, now needs sign-in, answers not yet confirmed (section 7) |
 
 Retrieval rank fell as the corpus grew 9x: more near-topic pages compete for the top slot, which the answer check shows
 mostly does not cost facts. The remaining retrieval work is re-ranking, not more crawling.
@@ -263,7 +268,7 @@ of 56 facts. Retrieval rank on a fixed label set undercounts a bigger corpus; th
 
 | # | Problem | Who decides | Status |
 |---|---|---|---|
-| 1 | Deployed API cannot answer (vector size mismatch, section 7) | whoever owns GCP | blocks the demo |
+| 1 | Deployed API could not answer (vector size mismatch, section 7) | whoever owns GCP | redeployed from `main` 2026-12-02 (PRs #16, #21); confirm with a signed-in smoke test |
 | 2 | Embedding model and chunk size for production (section 7) | retrieval and backend owners | open |
 | 3 | The CS credit-hour answer is wrong (120 for 124); numbers come from the wrong chunk | generation owner | open |
 | 4 | Catalog toolbar text at the start of chunk 0 | data role | needs a re-embed; do with item 2 |
