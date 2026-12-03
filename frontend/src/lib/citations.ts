@@ -58,18 +58,90 @@ export function splitInlineCitations(text: string): CiteSegment[] {
   return out;
 }
 
+/** `payments-refunds_tuition.html` → `Payments refunds tuition`. */
+function humanizeSlug(slug: string): string {
+  let s = slug;
+  try {
+    s = decodeURIComponent(s);
+  } catch {
+    /* keep it encoded */
+  }
+  s = s
+    .replace(/\.(html?|php|aspx?)$/i, "")
+    .replace(/[-_+]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+}
+
+function hostOf(url: URL): string {
+  return url.hostname.replace(/^www\./i, "");
+}
+
+/**
+ * Human-readable name for a source. Backend titles are usually document keys
+ * (`site/<host>/<slug>`, `<program>/requirements`), so a title is used as-is
+ * only when it reads like a title (has a space). Otherwise the name comes from
+ * the page's last path segment, or its host for a home page.
+ */
 export function siteLabelFromSource(meta: SourceMeta): string {
   const t = meta.title?.trim();
-  if (t) return t;
+  if (t && /\s/.test(t)) return t;
   const href = resolveSourceHref(meta.url);
   if (href) {
     try {
-      return new URL(href).hostname.replace(/^www\./i, "");
+      const url = new URL(href);
+      const last = url.pathname.split("/").filter(Boolean).pop();
+      return (last && humanizeSlug(last)) || hostOf(url);
     } catch {
       /* fall through */
     }
   }
+  if (t) {
+    // `site/<host>/<slug>` → slug; `<program>/requirements` → both parts.
+    const parts = t.split("/").filter(Boolean);
+    const fromKey = humanizeSlug(
+      (parts[0] === "site" ? parts.slice(2) : parts).join(" "),
+    );
+    if (fromKey) return fromKey;
+  }
   return `Source ${meta.index}`;
+}
+
+/** `bursar.utdallas.edu/payments-refunds/tuition-payments`: where a link goes. */
+export function sourceLocation(href: string): string {
+  try {
+    const url = new URL(href);
+    return hostOf(url) + url.pathname.replace(/\/+$/, "");
+  } catch {
+    return href;
+  }
+}
+
+export type ListedSource = {
+  /** The lowest source number that points at this page. */
+  index: number;
+  label: string;
+  href?: string;
+};
+
+/**
+ * Sources of one assistant message in index order, one entry per page: the
+ * retriever often returns several chunks of the same page.
+ */
+export function listSources(content: MessageContentItem[]): ListedSource[] {
+  const metas = [...buildSourceIndex(content).values()].sort(
+    (a, b) => a.index - b.index,
+  );
+  const byKey = new Map<string, ListedSource>();
+  for (const meta of metas) {
+    const href = resolveSourceHref(meta.url);
+    const key = href ?? `#${meta.index}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, { index: meta.index, label: siteLabelFromSource(meta), href });
+    }
+  }
+  return [...byKey.values()];
 }
 
 /**
@@ -92,7 +164,10 @@ export function resolveSourceHref(raw: string | undefined): string | undefined {
       }
       return undefined;
     }
-    return new URL(`https://${t}`).href;
+    // A bare host needs a dot: the API sends the placeholder "Unknown" when a
+    // document has no URL, which must not become a link to https://unknown/.
+    const bare = new URL(`https://${t}`);
+    return bare.hostname.includes(".") ? bare.href : undefined;
   } catch {
     return undefined;
   }
